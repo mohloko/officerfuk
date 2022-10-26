@@ -1,0 +1,24 @@
+<h1>Buildings#index</h1>
+<p>Find me in app/views/buildings/index.html.erb</p>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Ramal</th>
+      <th>Condomínio</th>
+      <th colspan="3"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <% @building.each do |b| %>
+        <td> <%= b.ramal %></td>
+        <td> <%= link_to b.name, building_path(b) %></td>
+        <td><%= link_to 'Ver', b %></td>
+        <td><%= link_to 'Editar', edit_building_path(b) %></td>
+    </tr>
+      <% end %>
+
+  <tbody>
+
+</table>

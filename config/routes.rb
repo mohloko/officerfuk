@@ -1,0 +1,27 @@
+Rails.application.routes.draw do
+
+  get '/about', to: 'pages#about'
+  get '/contact', to: 'pages#contact'
+
+  get 'static_pages/home'
+  get 'static_pages/test'
+  root 'static_pages#home'
+  get 'sessions/new'
+  get 'users/new'
+#  get 'buildings/index'
+  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  # Defines the root path route ("/")
+  # root "articles#index"
+
+  resources :people
+  resources :residents
+  resources :buildings
+  resources :cars
+
+  get '/login',   to: 'sessions#new'
+  post '/login',   to: 'sessions#create'
+  delete '/logout',   to: 'sessions#destroy'
+
+
+end

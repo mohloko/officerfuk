@@ -1,0 +1,7 @@
+<h1>Buildings#new</h1>
+<h3>Criar Condominio</h3>
+<%= form_with model: @building do |form| %>
+  <%= form.text_field :ramal, placeholder: "Ramal" %>
+  <%= form.text_field :name, placeholder: "Nome" %>
+  <%= form.submit placeholder: "Cadastrar Condominio"%>
+<% end %>

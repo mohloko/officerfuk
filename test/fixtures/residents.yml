@@ -1,0 +1,25 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  rg: MyString
+  cpf: MyString
+  email: MyString
+  mobile: MyString
+  workphone: MyString
+  homephone: MyString
+  birthdate: 2022-10-13
+  kind: MyString
+  apartment: MyString
+
+two:
+  name: MyString
+  rg: MyString
+  cpf: MyString
+  email: MyString
+  mobile: MyString
+  workphone: MyString
+  homephone: MyString
+  birthdate: 2022-10-13
+  kind: MyString
+  apartment: MyString

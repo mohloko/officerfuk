@@ -1,0 +1,64 @@
+<!-- https://bbbootstrap.com/snippets/request-demo-form-validation-12274818 -->
+<div class="container-fluid px-1 py-5 mx-auto">
+    <div class="row d-flex justify-content-center">
+      <div class="card">
+        <h3>Cadastrar carro</h3>
+
+   <div class="row justify-content-between text-left">
+       <%= form_with model: @car do |form| %>
+         <%= form.select(:building_id, options_for_select(@buildings.map { |b| [b.name, b.id]}) ) %>
+           <div class="row justify-content-between text-left">
+             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Apartamento<span class="text-danger"> *</span></label>
+               <%= form.text_field :apartment, placeholder: "Apartamento" %>
+             </div>
+             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Nome<span class="text-danger"> *</span></label>
+               <%= form.text_field :name, placeholder: "Nome" %>
+             </div>
+           </div>
+      
+           <div class="row justify-content-between text-left">
+             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Email<span class="text-danger"> *</span></label>
+               <%= form.text_field :email, placeholder: "Seu melhor email" %>
+             </div>
+             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">RG<span class="text-danger"> *</span></label>
+               <%= form.text_field :rg, placeholder: "RG" %>
+             </div>
+               <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">CPF<span class="text-danger"> *</span></label>
+               <%= form.text_field :cpf, placeholder: "CPF" %>
+             </div>
+           </div>
+
+           <div class="row justify-content-between text-left">
+             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Tel. Comercial<span class="text-danger"> *</span></label>
+               <%= form.text_field :workphone, placeholder: "Telefone Comercial" %>
+             </div>
+             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Tel. Residecial<span class="text-danger"> *</span></label>
+               <%= form.text_field :homephone, placeholder: "Telefone Residencial" %>
+             </div>
+             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Celular<span class="text-danger"> *</span></label>
+               <%= form.text_field :mobile, placeholder: "Celular" %>
+             </div>
+           </div>
+
+           <div class="row justify-content-between text-left">
+             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Tipo<span class="text-danger"> *</span></label>
+               <%= form.text_field :tipo, placeholder: "Tipo" %>
+             </div>
+             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Nascimento<span class="text-danger"> *</span></label>
+               <%= form.date_select :birthdate, start_year: 1900, end_year: Time.now.year %>
+             </div>
+           </div>
+           <div class="row justify-content-end">
+             <div class="form-group col-sm-4 p-3">
+               <%= form.submit value="Cadastrar", class: "btn btn-block btn-primary w-100" %>
+             </div>
+           </div>
+       <% end %>
+    </div>
+</div>
+
+</div>
+</div>
+</div>
+
+

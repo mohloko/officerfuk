@@ -1,0 +1,11 @@
+<%= @resident.name %>
+
+<%= fields_for :cars do |f| %>
+  <%= f.text_field :model %>
+  <%= f.text_field :brand %>
+  <%= f.text_field :color %>
+  <%= f.text_field :plate %>
+
+  <%= f.submit %>
+<% end %>
+

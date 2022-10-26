@@ -1,0 +1,62 @@
+INDEX
+<div>
+ <%= collection_select(:resident, :building_id, @buildings, :building_id, :name, {:prompt => true}) %>
+
+  <input id='myInput' onkeyup='searchTable()' type='text'>  
+  <table id="myTable">
+    <thead>
+      <tr id='tableHeader'>
+        <th>Nome</th>
+        <th>RG</th>
+        <th>CPF</th>
+        <th>Apartamento</th>
+        <th>Tel. Comercial</th>
+        <th>Tel. Residencial</th>
+        <th>Condominio</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <% @residents.each do |b| %>
+          <td><%= b.name %></td>
+          <td><%= b.rg %></td>
+          <td><%= b.cpf %></td>
+          <td><%= b.local %></td>
+          <td><%= b.workphone %></td>
+          <td> <%= b.homephone %></td>
+          <% if b.building != nil %>
+           <td><%= b.building.name %></td>
+           <% else %>
+          <td></td>
+          <% end %>
+
+       <tr>
+        <% end %>
+    <tbody>
+  </table>
+
+</div>
+
+<script>
+function searchTable() {
+    var input, filter, found, table, tr, td, i, j;
+    input = document.getElementById("myInput");
+    filter = input.value.toUpperCase();
+    table = document.getElementById("myTable");
+    tr = table.getElementsByTagName("tr");
+    for (i = 0; i < tr.length; i++) {
+        td = tr[i].getElementsByTagName("td");
+        for (j = 0; j < td.length; j++) {
+            if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                found = true;
+            }
+        }
+        if (found) {
+            tr[i].style.display = "";
+            found = false;
+        } else {
+if (tr[i].id != 'tableHeader'){tr[i].style.display = "none";}
+        }
+    }
+}
+</script>

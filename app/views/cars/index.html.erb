@@ -1,0 +1,63 @@
+<div class="container">
+<h3>Lista Veículos</h3>
+  <input id='myInput' onkeyup='searchTable()' type='text'>
+  <table id="myTable" class="table table-striped">
+    <thead>
+      <tr id='tableHeader'>
+        <th>Modelo</th>
+        <th>Cor</th>
+        <th>Marca</th>
+        <th>Placa</th>
+        <th>Proprietário</th>
+        <th>Apto.</th>
+        <th>Condominio</th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th colspan="3"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <% @cars.each do |car| %>
+          <td><%= car.model %></td>
+          <td><%= car.color %></td>
+          <td><%= car.brand %></td>
+          <td><%= car.plate %></td>
+          <td><%= car.resident.name %></td>
+          <td><%= car.resident.apartment %></td>
+          <td><%= car.resident.building.name %></td>
+
+          <td><%= link_to 'Ver', car %></td>
+          <td><%= link_to 'Editar', edit_resident_path(car) %></td>
+          <td><%= button_to "Excluir", car, method: :delete, data: { confirm: "Deseja realmente excluir?" } %></td>
+       <tr>
+        <% end %>
+    <tbody>
+  </table>
+
+</div>
+
+<script>
+function searchTable() {
+    var input, filter, found, table, tr, td, i, j;
+    input = document.getElementById("myInput");
+    filter = input.value.toUpperCase();
+    table = document.getElementById("myTable");
+    tr = table.getElementsByTagName("tr");
+    for (i = 0; i < tr.length; i++) {
+        td = tr[i].getElementsByTagName("td");
+        for (j = 0; j < td.length; j++) {
+            if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                found = true;
+            }
+        }
+        if (found) {
+            tr[i].style.display = "";
+            found = false;
+        } else {
+if (tr[i].id != 'tableHeader'){tr[i].style.display = "none";}
+        }
+    }
+}
+</script>

@@ -7,8 +7,8 @@ class CarsController < ApplicationController
   end
 
   def new
-#    @car = Car.new
-#    @buildings = Building.all
+    @car = Car.new
+    @residents = Resident.all
  #   @resident.cars.build
 
   end

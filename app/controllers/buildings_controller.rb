@@ -1,5 +1,5 @@
 class BuildingsController < ApplicationController
-  before_action :logged_in_user
+#  before_action :logged_in_user
 
   def new
     @building = Building.all

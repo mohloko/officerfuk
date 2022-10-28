@@ -65,6 +65,14 @@ class ResidentsController < ApplicationController
     end
   end
 
+  def destroy
+    @resident = Resident.find(params[:id])
+    @resident.destroy
+    flash[:success] = "Morador Excluído"
+    redirect_to residents_url
+  end
+
+
 
 private
 

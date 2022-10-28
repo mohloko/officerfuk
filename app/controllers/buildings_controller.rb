@@ -33,19 +33,26 @@ class BuildingsController < ApplicationController
     @building = Building.new(building_params)
      if @building.save
       flash[:info] = "Condominio cadastrado!"
-      render 'index'
+#      render 'index'
 #      redirect_to root_url
+   redirect_to buildings_url
+
 
       else
         render 'new'
     end
   end
 
-  def destroy
-  end
+ def destroy
+    @building = Building.find(params[:id])
+    @building.destroy
+    flash[:success] = "Condomínio Excluído"
+    redirect_to buildings_url
+end
 
   def index
-    @building = Building.all
+    @buildings = Building.all
+
   end
 
 

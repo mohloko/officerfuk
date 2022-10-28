@@ -1,5 +1,5 @@
 class CarsController < ApplicationController
-  before_action :logged_in_user, only: [:create, :destroy]
+#  before_action :logged_in_user, only: [:create, :destroy]
 
   def index
     @cars = Car.all
@@ -15,6 +15,14 @@ class CarsController < ApplicationController
 
   def create
     @car = Car.new(car_params)
+    if @car.save
+      flash[:info] = "Carro cadastrado!"
+      redirect_to cars_url
+    else
+      render 'new'
+    end
+
+
   end
 
   def destroy
@@ -27,7 +35,7 @@ end
 
 private
   def car_params
-    params.require(:car).permit(:model, :color, :brand, :plate)
+    params.require(:car).permit(:model, :color, :brand, :plate, :resident_id)
   end
 
 

@@ -35,7 +35,7 @@
           <td><%= b.tipo %></td>
           <td><%= link_to 'Ver', b %></td>
           <td><%= link_to 'Editar', edit_resident_path(b) %></td>
-          <td> <#%= button_to "Excluir", b, method: :delete, data: { confirm: "You sure?" } %></td>
+          <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "You sure?" } %></td>
           <td> <%= button_to "Excluir", b, method: :delete, onclick: "return confirmDestroy('EXCLUIR?')" %></td>
        <tr>
         <% end %>

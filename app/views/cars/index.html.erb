@@ -30,7 +30,13 @@
 
           <td><%= link_to 'Ver', car %></td>
           <td><%= link_to 'Editar', edit_resident_path(car) %></td>
-          <td><%= button_to "Excluir", car, method: :delete, data: { confirm: "Deseja realmente excluir?" } %></td>
+          <td><%= button_to "Excluir", car, method: :delete, data: { confirm: "Deseja realmente excluir?" } %>
+<%= link_to 'Delete', car_path(car), form: { data: { turbo_confirm: "Are you sure?" } }, method: :delete %>
+<%= link_to "Destroy", car, method: :delete, form: { data: {turbo_confirm: 'Are you sure?'} } %>
+<%= link_to 'Delete', car_path(car),  data: {turbo_method: :delete, turbo_confirm: 'Are you sure?'} %>
+<%= link_to "Delete", car_path(car), method: :delete, data: { turbo: false } %>
+</td>
+
        <tr>
         <% end %>
     <tbody>

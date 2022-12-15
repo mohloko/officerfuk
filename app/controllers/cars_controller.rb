@@ -1,8 +1,10 @@
 class CarsController < ApplicationController
-#  before_action :logged_in_user, only: [:create, :destroy]
+  before_action :logged_in_user
+#, only: [:create, :destroy]
 
   def index
     @cars = Car.all
+
 #    @car = Car.new(car_params)
   end
 
@@ -29,7 +31,7 @@ class CarsController < ApplicationController
     @car = Car.find(params[:id])
     @car.destroy
     flash[:success] = "Veículo Excluído"
-    redirect_to cars_url
+    redirect_to cars_url, status: :see_other
 end
 
 

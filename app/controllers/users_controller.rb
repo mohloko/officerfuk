@@ -11,19 +11,8 @@ class UsersController < ApplicationController
 
 private
 
-def user_params
-  params.require(:user).permit(:name)
-end
-
-# BEFORE FILTERS
-# Cofirms a logged in user
-
-#def logged_in_user
-#  unless logged_in?
- #   flash[:danger] = "Realize o login primeiro!"
-  #  redirect_to login_url
-#  end
-#end
-
+  def user_params
+    params.require(:user).permit(:name)
+  end
 
 end

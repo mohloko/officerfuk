@@ -71,6 +71,12 @@ ActiveRecord::Schema[7.0].define(version: 2022_09_19_140840) do
     t.index ["resident_id"], name: "index_cars_on_resident_id"
   end
 
+  create_table "condominia", charset: "utf8mb4", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "people", charset: "utf8mb4", force: :cascade do |t|
     t.string "name"
     t.string "rg"
@@ -91,14 +97,12 @@ ActiveRecord::Schema[7.0].define(version: 2022_09_19_140840) do
     t.string "homephone"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "building_id", null: false
     t.string "local"
     t.date "birthdate"
     t.string "mobile"
     t.string "tipo"
     t.string "apartment"
     t.string "email"
-    t.index ["building_id"], name: "index_residents_on_building_id"
     t.index ["id"], name: "index_residents_on_id"
   end
 

@@ -6,7 +6,13 @@
 
    <div class="row justify-content-between text-left">
        <%= form_with model: @resident do |form| %>
-         <%= form.select(:building_id, options_for_select(@buildings.map { |b| [b.name, b.id]}) ) %>
+         <%#= form.select(:building_id, options_for_select(@buildings.map { |b| [b.name, b.id]}) ) %>
+
+<%= form.select :building_id,
+  options_from_collection_for_select(
+    Building.all, :id, :name, form.object.building_id)
+%>
+
            <div class="row justify-content-between text-left">
              <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Apartamento<span class="text-danger"> *</span></label>
                <%= form.text_field :apartment, placeholder: "Apartamento" %>

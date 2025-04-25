@@ -1,0 +1,19 @@
+<%= form_for(@contact.new_record? ? [@building, @contact] : @contact ) do |f| %>
+  <% if @contact.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(@contact.errors.count, "error") %> Erro! prohibited this contact from being saved:</h2>
+
+      <ul>
+      <% @contact.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+<%= simple_form_for [@building, @contact] do |f|%>
+     <%= f.input :building, :as => :select, :selected => @building.id, :collection => @building_list.map {|u| [u.name, u.id]}, :include_blank => false %>
+<% f.button :submit %>
+
+
+<% end %>

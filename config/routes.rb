@@ -16,8 +16,12 @@ Rails.application.routes.draw do
 
   resources :people
   resources :residents
-  resources :buildings
   resources :cars
+
+  resources :buildings do
+    resources :contacts, shallow: true
+  end
+
 
   get '/login',   to: 'sessions#new'
   post '/login',   to: 'sessions#create'

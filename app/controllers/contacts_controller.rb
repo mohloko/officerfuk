@@ -2,6 +2,9 @@ class ContactsController < ApplicationController
   before_action :logged_in_user
   before_action :get_building, only: [:new, :create]
 
+#  before_action :set_contact, only: [:edit, :update]
+
+
   def index
     @building = Building.find(params[:building_id])
     @contacts = @building.contacts
@@ -15,7 +18,6 @@ class ContactsController < ApplicationController
 
   def create
     @contact = @building.contacts.build(contact_params)
-
     if @contact.save
        flash[:info] = "Contato cadastrado!"
 #      render 'index'
@@ -75,32 +77,38 @@ class ContactsController < ApplicationController
 
   def edit
     @contact = Contact.find(params[:id])
-#    @buildings = Building.all
+#    @contact = @building.contacts.build(contact_params)
+
+    @buildings = Building.all
 #    @contact.cars.build
+#@building = Building.find( params[:contact_id] )
 
-
+#@contac = @building.contact
   end
 
   def update
     @contact = Contact.find(params[:id])
+#    @contact = @building.contacts.build(contact_params)
+
+# @building = @contact.building.find(params[:id])
+
+
+
     if @contact.update(contact_params)
       flash[:success] = "Contato atualizado!"
-#      redirect_to @contact
-       redirect_to building_contacts_path, notice: 'Contato criado.'
+      redirect_to @contact
+#       redirect_to building_contacts_path, notice: 'Contato atualizado'
     else
       render 'edit'
     end
   end
 
-
-
-
  def destroy
     @contact = Contact.find(params[:id])
     @contact.destroy
     flash[:success] = "Contato Excluído"
-    redirect_to contacts_url
-end
+    redirect_to buildings_path
+  end
 
 
 
@@ -109,6 +117,12 @@ private
   def get_building
     @building = Building.find(params[:building_id])
   end
+
+#def set_contact
+#    @contact = Contact.find(params[:id])
+#@contact = Contact.find_by_id(params[:contact_id])
+
+#  end
 
   def contact_params
     params.require(:contact).permit(:name, :phone, :phone2)

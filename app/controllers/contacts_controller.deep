@@ -1,0 +1,111 @@
+class ContactsController < ApplicationController
+  before_action :logged_in_user
+  before_action :get_building, only: [:new, :create]
+
+  def index
+    @building = Building.find(params[:building_id])
+    @contacts = @building.contacts
+  end
+
+  def new
+
+    @contact = @building.contacts.build
+
+  end
+
+  def create
+    @contact = @building.contacts.build(contact_params)
+    if @contact.save
+       flash[:info] = "Contato cadastrado!"
+#      render 'index'
+#      redirect_to root_url
+#     redirect_to contact_url
+#       redirect_to @building.contacts_path, notice: 'Contato criado.'
+       redirect_to building_contacts_path, notice: 'Contato criado.'
+     else
+        render 'new'
+    end
+
+
+  end
+
+  # GET /contacts/1
+  def show
+    @contact = Contact.find(params[:id])
+#    @building = Building.find(params[:building_id])
+
+
+  end
+
+#  def edit 
+#    @contact = @building.contacts.build(contact_params)
+#    @contact = Contact.find(params[:id])
+#    @buildings = Building.all
+#    @building = Building.find(params[:building_id])
+#       @contact = Contact.find(params[:id])
+
+ #   @contact = Contact.find(params[:id])
+#    @building = Contact.building.id
+#  end
+
+#  def update
+#      @contact = Contact.find(params[:id])
+#    if @contact.update(contact_params)
+#      flash[:success] = "Contato Atualizado!"
+#      redirect_to @contact
+#    else
+#      render 'edit'
+#    end
+#  end
+
+
+# PATCH/PUT /contacts/1.json
+#  def update
+#    respond_to do |format|
+#      if @contact.update(contact_params)
+ #       format.html { redirect_to @contact, notice: 'contact was successfully updated.' }
+  #      format.json { render :show, status: :ok, location: @contact }
+   #   else
+#        format.html { render :edit }
+ #       format.json { render json: @contact.errors, status: :unprocessable_entity }
+  #    end
+   # end
+#  end
+
+
+
+def edit
+    # Renders the edit form (app/views/contacts/edit.html.erb)
+  end
+
+  def update
+    if @contact.update(contact_params)
+      redirect_to @contact, notice: "Contact was successfully updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+
+
+ def destroy
+    @contact = Contact.find(params[:id])
+    @contact.destroy
+    flash[:success] = "Contato Excluído"
+    redirect_to contacts_url
+end
+
+
+
+private
+
+  def get_building
+    @building = Building.find(params[:building_id])
+  end
+
+  def contact_params
+    params.require(:contact).permit(:contact_id, :name, :phone, :phone2)
+  end
+
+
+end

@@ -3,7 +3,10 @@ class Resident < ApplicationRecord
   has_many :cars, dependent: :destroy
   accepts_nested_attributes_for :cars
 
-  #default_scope { order("apartment ") }
+  has_many :orders, dependent: :destroy
+  accepts_nested_attributes_for :orders
+
+# default_scope { order("apartment ") }
 
 #  @residents.order("apartment + 0 ASC")
 end

@@ -1,14 +1,10 @@
-<h1>B</h1>
 <h3>Editar Contato</h3>
 <%= form_with model: @contact do |form| %>
+
   <%#= form.select(:building_id, options_for_select(@buildings.map { |b| [b.name, b.id]}) ) %>
+  <%= form.select :building_id,  options_from_collection_for_select(Building.all, :id, :name, form.object.building_id) %>
 
-<%= form.select :building_id,
-  options_from_collection_for_select(
-    Building.all, :id, :name, form.object.building_id)
-%>
-
-
+  <%= form.hidden_field :id %>
   <%= form.text_field :name, placeholder: "Nome" %>
   <%= form.text_field :phone, placeholder: "Telefone" %>
   <%= form.text_field :phone2, placeholder: "Telefone 2" %>

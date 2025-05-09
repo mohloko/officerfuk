@@ -7,6 +7,8 @@ class BuildingsController < ApplicationController
 
   def show
     @building = Building.find(params[:id])
+    @contact = @building.contacts.build
+    @order = @building.orders.build
 
   end
 
@@ -52,6 +54,7 @@ end
 
   def index
     @buildings = Building.all
+    @residents = Resident.all.order(Arel.sql("apartment + 0 ASC"))
 
   end
 

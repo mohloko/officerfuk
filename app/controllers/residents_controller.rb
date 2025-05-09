@@ -30,7 +30,7 @@ class ResidentsController < ApplicationController
 
   def create
     @resident = Resident.new(resident_params)
- #   @resident.cars.build
+#   @resident.cars.build
     @buildings = Building.all
 #    @cars = @resident.build_cars
 #    @car = @resident.car.create(car_params)

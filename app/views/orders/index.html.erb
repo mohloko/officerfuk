@@ -1,0 +1,39 @@
+<h1>Encomendas Recebidas do <%= @building.name %></h1>
+Ver <%= link_to "recebidas e entregues", building_orders_delivered_path %>
+
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Cadastrado às</th>
+      <th>Destinatário</th>
+      <th>Apartamento</th>
+      <th>Guichê</th>
+      <th>Entregue à</th>
+      <th colspan="1"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <%# @orders.each do |b| %>
+      <% @undelivered_orders.each do |b| %>
+        <td> <%= b.created_at.strftime("%d/%m/%y %Hh%Mm") %></td>
+        <td> <%= b.recipient %></td>
+        <td> <%= b.apartment %></td>
+        <td> <%= b.mailbox %></td>
+
+        <%= form_with model:  b do|form| %>
+          <td><%= form.text_field :delivered, placeholder: "Entregue à" %></td>
+          <td><%= image_submit_tag("deliveredpack.png") %></td>
+        <% end %>
+
+        <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "Confirma Exclusão?" } %></td>
+
+        <%#= link_to "Excluir", b, method: :delete, data: { confirm: "Deseja realmente excluir?" } %>
+
+    </tr>
+      <% end %>
+
+  <tbody>
+
+</table>

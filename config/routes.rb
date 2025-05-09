@@ -1,13 +1,19 @@
 Rails.application.routes.draw do
 
   get '/about', to: 'pages#about'
-  get '/contact', to: 'pages#contact'
+#  get '/contact', to: 'pages#contact'
 
   get 'static_pages/home'
   get 'static_pages/test'
   root 'static_pages#home'
   get 'sessions/new'
   get 'users/new'
+
+#get "buildings/:id/:user_id", to: "orders#delivered"
+
+get "buildings/:building_id/orders/delivered", to: "orders#delivered", as: "building_orders_delivered"
+
+#  get 'building/orders#delivered'
 #  get 'buildings/index'
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
@@ -16,12 +22,21 @@ Rails.application.routes.draw do
 
   resources :people
   resources :residents
-  resources :buildings
   resources :cars
+#  resources :orders
+  resources :contacts
+
+  resources :buildings do
+    resources :contacts, shallow: true
+    resources :orders, shallow: true
+  end
+
 
   get '/login',   to: 'sessions#new'
   post '/login',   to: 'sessions#create'
   get "/logout",   to: "sessions#destroy"
 
+#  patch '/contact', to: 'contacts#update'
+ # delete '/contact', to: 'contacts#destroy'
 
 end

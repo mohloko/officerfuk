@@ -1,0 +1,9 @@
+<h1>Editar Condomínio</h1>
+
+<%= form_with model: @order do |form| %>
+  <%= form.text_field :recipient, placeholder: "Destinatário" %>
+  <%= form.text_field :apartment, placeholder: "Apartamento" %>
+  <%= form.text_field :mailbox, placeholder: "Guichê" %>
+  <%= form.text_field :delivered, placeholder: "Entregue à" %>
+  <%= form.submit "Salvar"%>
+<% end %>

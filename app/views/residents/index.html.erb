@@ -1,76 +1,85 @@
 <div class="container">
-<h3>Lista Moradores</h3>
-  <input id='myInput' onkeyup='searchTable()' type='text'>  
-  <table id="myTable" class="table table-striped">
-    <thead>
-      <tr id='tableHeader'>
-        <th>Apto.</th>
-        <th>Nome</th>
-        <th>RG</th>
-        <th>CPF</th>
-        <th>Tel. Comercial</th>
-        <th>Tel. Residencial</th>
-        <th>Celular</th>
-        <th>Condominio</th>
-        <th>Tipo</th>
-        <th colspan="3"></th>
-        <th colspan="3"></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <% @residents.each do |b| %>
-          <td><%= b.apartment %></td>
-          <td><%= b.name %></td>
-          <td><%= b.rg %></td>
-          <td><%= b.cpf %></td>
-          <td><%= b.workphone %></td>
-          <td> <%= b.homephone %></td>
-          <td> <%= b.mobile %></td>
-          <% if b.building != nil %>
-           <td><%= b.building.name %></td>
-           <% else %>
-          <td></td>
-          <% end %>
-          <td><%= b.tipo %></td>
-          <td><%= link_to 'Ver', b %></td>
-          <td><%= link_to 'Editar', edit_resident_path(b) %></td>
-          <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "You sure?" } %></td>
-          <td> <%= button_to "Excluir", b, method: :delete, onclick: "return confirmDestroy('EXCLUIR?')" %></td>
-       <tr>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Lista de Moradores</h3>
+    <%= link_to 'Novo Morador', new_resident_path, class: 'btn btn-primary' %>
+  </div>
+
+  <div class="mb-3">
+    <input id="searchInput" placeholder="Pesquisar..." class="form-control" type="text">
+  </div>
+
+  <div class="table-responsive">
+    <table id="residentsTable" class="table table-striped">
+      <thead class="thead-dark">
+        <tr>
+          <th>Apto.</th>
+          <th>Nome</th>
+          <th>RG</th>
+          <th>CPF</th>
+          <th>Contatos</th>
+          <th>Condomínio</th>
+          <th>Tipo</th>
+          <th colspan="3" class="text-center"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @residents.each do |resident| %>
+          <tr>
+            <td><%= resident.apartment %></td>
+            <td><%= resident.name %></td>
+            <td><%= resident.rg %></td>
+            <td><%= resident.cpf %></td>
+            <td>
+              <div><small class="text-muted">Comercial:</small> <%= resident.workphone %></div>
+              <div><small class="text-muted">Residencial:</small> <%= resident.homephone %></div>
+              <div><small class="text-muted">Celular:</small> <%= resident.mobile %></div>
+            </td>
+            <td><%= resident.building&.name || 'N/A' %></td>
+            <td><%= resident.tipo %></td>
+            <td><%#= link_to 'Ver', resident, class: 'btn btn-sm btn-outline-primary' %></td>
+            <td><%= link_to 'Editar', edit_resident_path(resident), class: 'btn btn-sm btn-outline-secondary' %></td>
+            <td>
+              <%= button_to 'Excluir', resident, 
+                  method: :delete, 
+                  class: 'btn btn-sm btn-outline-danger',
+                  form: { data: { turbo_confirm: 'Tem certeza que deseja excluir este morador?' } } %>
+            </td>
+          </tr>
         <% end %>
-    <tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
+
+<div class="d-flex justify-content-center mt-4">
+  <%= paginate @residents%>
+</div>
 
 </div>
 
 <script>
-function searchTable() {
-    var input, filter, found, table, tr, td, i, j;
-    input = document.getElementById("myInput");
-    filter = input.value.toUpperCase();
-    table = document.getElementById("myTable");
-    tr = table.getElementsByTagName("tr");
-    for (i = 0; i < tr.length; i++) {
-        td = tr[i].getElementsByTagName("td");
-        for (j = 0; j < td.length; j++) {
-            if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
-                found = true;
-            }
+  function searchTable() {
+    const input = document.getElementById('searchInput');
+    const filter = input.value.toUpperCase();
+    const table = document.getElementById('residentsTable');
+    const tr = table.getElementsByTagName('tr');
+
+    for (let i = 1; i < tr.length; i++) {
+      let found = false;
+      const td = tr[i].getElementsByTagName('td');
+      
+      for (let j = 0; j < td.length - 3; j++) { // Skip action columns
+        if (td[j]) {
+          const txtValue = td[j].textContent || td[j].innerText;
+          if (txtValue.toUpperCase().indexOf(filter) > -1) {
+            found = true;
+            break;
+          }
         }
-        if (found) {
-            tr[i].style.display = "";
-            found = false;
-        } else {
-if (tr[i].id != 'tableHeader'){tr[i].style.display = "none";}
-        }
+      }
+      
+      tr[i].style.display = found ? '' : 'none';
     }
-}
-
-function confirmDestroy(message) {
-  if (!confirm(message)) {
-    return false;
   }
-}
 
+  document.getElementById('searchInput').addEventListener('keyup', searchTable);
 </script>

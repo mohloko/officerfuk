@@ -3,9 +3,10 @@ class ResidentsController < ApplicationController
   before_action :logged_in_user
 
   def index
-    @residents = Resident.all
+#    @residents = Resident.all
     @buildings = Building.all
 #    @residents =  Resident.where(:building_id => '1')
+    @residents = Resident.order(:name).page(params[:page]).per(100)
   end
 
 

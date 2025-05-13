@@ -34,6 +34,8 @@ gem "jbuilder"
 ###
 gem "bcrypt"
 
+gem "kaminari"
+
 gem "jquery-rails"
 gem "bootstrap"
 gem "sassc-rails"

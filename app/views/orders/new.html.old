@@ -1,0 +1,8 @@
+<h3>Cadastrar encomenda do <%= @building.name   %></h3>
+<%= %>
+<%= form_with(model: [@building, @order], local: true) do |form| %>
+  <%= form.text_field :recipient, placeholder: "Destinatário" %>
+  <%= form.text_field :apartment, placeholder: "Apartamento" %>
+  <%= form.text_field :mailbox, placeholder: "Guichê" %>
+  <%= form.submit "Cadastrar"%>
+<% end %>

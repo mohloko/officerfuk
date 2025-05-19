@@ -84,7 +84,7 @@ private
 
 
   def order_params
-    params.require(:order).permit(:order_id, :name, :apartment, :recipient, :delivered, :mailbox, :building_id)
+    params.require(:order).permit(:name, :apartment, :recipient, :delivered, :mailbox)
   end
 
 

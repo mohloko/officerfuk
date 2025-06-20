@@ -25,6 +25,7 @@ get "buildings/:building_id/orders/delivered", to: "orders#delivered", as: "buil
   resources :cars
 #  resources :orders
   resources :contacts
+  resources :gates
 
   resources :buildings do
     resources :contacts, shallow: true

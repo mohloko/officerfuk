@@ -1,0 +1,32 @@
+<div class="container mt-4">
+  <h1>Gate Details</h1>
+
+  <div class="card">
+    <div class="card-body">
+      <p class="card-text">
+        <strong>Device:</strong>
+        <%= @gate.device %>
+      </p>
+
+      <p class="card-text">
+        <strong>Model:</strong>
+        <%= @gate.model %>
+      </p>
+
+      <p class="card-text">
+        <strong>Relay:</strong>
+        <%= @gate.relay %>
+      </p>
+
+      <p class="card-text">
+        <strong>Building:</strong>
+        <%= @gate.building_id %>
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <%= link_to 'Edit', edit_gate_path(@gate), class: 'btn btn-warning' %>
+    <%= link_to 'Back', gates_path, class: 'btn btn-secondary' %>
+  </div>
+</div>

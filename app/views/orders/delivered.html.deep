@@ -1,0 +1,65 @@
+<div class="container mt-4">
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+      <h1 class="display-5 text-primary">
+        <i class="fa-solid fa-truck-fast me-2"></i>Encomendas Entregues do <%= @building.name %>
+      </h1>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <%= link_to 'Voltar para Prédios', buildings_path, class: 'btn btn-outline-secondary' %>
+      <%# You might want a link back to un-delivered orders or a new order form here %>
+      <%# <%= link_to 'Registrar Nova Entrega', new_order_path(building_id: @building.id), class: 'btn btn-success ms-2' %> %>
+    </div>
+  </div>
+
+  <% if @delivered_orders.present? %>
+    <div class="table-responsive shadow-sm rounded">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th scope="col" class="text-center"><i class="fa-solid fa-calendar-plus me-1"></i> Cadastrado</th>
+            <th scope="col"><i class="fa-solid fa-user me-1"></i> Destinatário</th>
+            <th scope="col"><i class="fa-solid fa-door-closed me-1"></i> Apartamento</th>
+            <th scope="col"><i class="fa-solid fa-inbox me-1"></i> Guichê</th>
+            <th scope="col"><i class="fa-solid fa-handshake me-1"></i> Entregue à</th>
+            <th scope="col" class="text-center"><i class="fa-solid fa-clock me-1"></i> Horário Entrega</th>
+            <th scope="col" class="text-center"><i class="fa-solid fa-cogs"></i> Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @delivered_orders.each do |order| %> <%# Changed 'b' to 'order' for clarity %>
+            <tr>
+              <td class="text-center"><%= order.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+              <td><%= order.recipient %></td>
+              <td><%= order.apartment %></td>
+              <td><%= order.mailbox %></td>
+              <td><%= order.delivered %></td>
+              <td class="text-center"><%= order.updated_at.strftime("%d/%m/%Y %H:%M") %></td>
+              <td class="text-center">
+                <%# Assuming 'order' is the resource you want to delete %>
+                <%= button_to order, method: :delete, data: { turbo_confirm: "Tem certeza que deseja excluir esta entrega? Esta ação é irreversível." }, class: 'btn btn-danger btn-sm' do %>
+                  <i class="fa-solid fa-trash-alt"></i> Excluir
+                <% end %>
+                <%# If you have a show page for individual orders, add a link here %>
+                <%# <%= link_to order, class: 'btn btn-info btn-sm ms-2' do %>
+                <%# <i class="fa-solid fa-info-circle"></i> Detalhes %>
+                <%# end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert alert-info text-center" role="alert">
+      <h4 class="alert-heading"><i class="fa-solid fa-box-open me-2"></i>Nenhuma encomenda entregue encontrada!</h4>
+      <p>Parece que não há registros de encomendas entregues para **<%= @building.name %>** no momento.</p>
+      <hr>
+      <p class="mb-0">Você pode adicionar novas encomendas ou verificar a seção de encomendas pendentes.</p>
+    </div>
+  <% end %>
+
+  <%# Add pagination here if you have many delivered orders %>
+  <%# For WillPaginate: <%= will_paginate @delivered_orders %>
+  <%# For Kaminari: <%= paginate @delivered_orders %>
+</div>

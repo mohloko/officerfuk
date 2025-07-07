@@ -1,0 +1,39 @@
+<h1>Contatos</h1>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Condominio</th>
+      <th>Nome</th>
+      <th>Telefone</th>
+      <th>Telefone</th>
+      <th colspan="3"></th>
+      <th colspan="3"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <% @contacts.each do |c| %>
+        <td> <%= c.building.name %></td>
+        <td> <%= c.name %></td>
+        <td> <%= c.phone %></td>
+        <td> <%= c.phone2 %></td>
+        <td>
+          <%= link_to 'Editar', edit_contact_path(c) %>
+          <%= button_to "Excluir", c, method: :delete, onclick: "return confirmDestroy('EXCLUIR?')" %>
+        </td>
+
+    </tr>
+      <% end %>
+
+  <tbody>
+
+</table>
+
+<script>
+function confirmDestroy(message) {
+  if (!confirm(message)) {
+    return false;
+  }
+}
+</script>

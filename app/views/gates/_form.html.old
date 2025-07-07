@@ -1,0 +1,49 @@
+<%= form_with(model: gate, local: true) do |form| %>
+  <% if gate.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(gate.errors.count, "error") %> prohibited this gate from being saved:</h4>
+      <ul>
+        <% gate.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= form.label :Nome %>
+    <%= form.text_field :name, class: 'form-control' %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :Address %>
+    <%= form.text_field :address, class: 'form-control' %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :device %>
+    <%= form.text_field :device, class: 'form-control' %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :model %>
+    <%= form.text_field :model, class: 'form-control' %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :relay %>
+    <%= form.text_field :relay, class: 'form-control' %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :building_id %>
+    <%= form.select :building_id, 
+                    options_for_select(@buildings.map { |b| [b.name, b.id] }, gate.building_id),
+                    { include_blank: 'Select a Building' },
+                    { class: 'form-control' } %>
+  </div>
+
+  <div class="form-group">
+    <%= form.submit class: 'btn btn-primary' %>
+  </div>
+<% end %>

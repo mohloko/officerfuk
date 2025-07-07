@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_06_20_131924) do
+ActiveRecord::Schema[7.0].define(version: 2025_06_24_120828) do
   create_table "active_storage_attachments", charset: "utf8mb4", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -88,12 +88,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_20_131924) do
 
   create_table "gates", charset: "utf8mb4", force: :cascade do |t|
     t.string "address"
-    t.string "type"
+    t.string "model"
     t.string "device"
     t.string "relay"
     t.integer "building_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name"
   end
 
   create_table "orders", charset: "utf8mb4", force: :cascade do |t|

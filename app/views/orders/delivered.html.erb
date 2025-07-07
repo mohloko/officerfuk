@@ -1,33 +1,48 @@
-<h1>Encomendas Entrgues do <%= @building.name %></h1>
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th>Cadastrado às</th>
-      <th>Destinatário</th>
-      <th>Apartamento</th>
-      <th>Guichê</th>
-      <th>Entregue à</th>
-      <th>Horário</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <% @delivered_orders.each do |b| %>
-        <td> <%= b.created_at.strftime("%d/%m/%y %Hh%Mm") %></td>
-        <td> <%= b.recipient %></td>
-        <td> <%= b.apartment %></td>
-        <td><%= b.mailbox %></td>
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5">
+      <i class="fas fa-check-circle text-success me-2"></i>
+      Encomendas Entregues do <%= @building.name %>
+    </h1>
+    <%= link_to buildings_path, class: "btn btn-outline-secondary" do %>
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    <% end %>
+  </div>
 
-          <td><%= b.delivered %></td>
-          <td><%= b.updated_at.strftime("%d/%m/%y %Hh%Mm") %></td>
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th><i class="fas fa-calendar-plus me-1"></i> Cadastrado às</th>
+              <th><i class="fas fa-user me-1"></i> Destinatário</th>
+              <th><i class="fas fa-home me-1"></i> Apartamento</th>
+              <th><i class="fas fa-inbox me-1"></i> Guichê</th>
+              <th><i class="fas fa-user-check me-1"></i> Entregue à</th>
+              <th><i class="fas fa-clock me-1"></i> Horário</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @delivered_orders.each do |order| %>
+              <tr>
+                <td><span class="badge bg-light text-dark"><%= order.created_at.strftime("%d/%m/%y %Hh%Mm") %></span></td>
+                <td><%= order.recipient %></td>
+                <td><span class="badge bg-primary"><%= order.apartment %></span></td>
+                <td><span class="badge bg-info text-dark"><%= order.mailbox %></span></td>
+                <td><%= order.delivered %></td>
+                <td><span class="badge bg-light text-dark"><%= order.updated_at.strftime("%d/%m/%y %Hh%Mm") %></span></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-        <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "Confirma Exclusão?" } %></td>
-
-        <%#= link_to "Excluir", b, method: :delete, data: { confirm: "Deseja realmente excluir?" } %>
-
-    </tr>
-      <% end %>
-
-  <tbody>
-
-</table>
+  <% if @delivered_orders.empty? %>
+    <div class="alert alert-info mt-4 text-center">
+      <i class="fas fa-info-circle me-2"></i> Nenhuma encomenda entregue encontrada.
+    </div>
+  <% end %>
+</div>

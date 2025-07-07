@@ -1,10 +1,43 @@
 class GatesController < ApplicationController
-  before_action :set_gate, only: [:show, :edit, :update, :destroy]
+  before_action :logged_in_user
+  before_action :set_gate, only: [:show,]
+  before_action :get_building, only: [ :new, :create,]
+
+
+  def activate_relay
+    @gate = Gate.find(params[:id])
+    
+    begin
+      # Load the script file
+      require_relative '../../lib/gate_control'
+      
+      controller = GateController.new(
+        @gate.address,
+        @gate.model,
+        @gate.device,
+        @gate.relay
+      )
+      
+      result = controller.execute
+      
+      render json: { 
+        status: 'success', 
+        message: 'Relé acionado com sucesso!',
+        response: result
+      }
+    rescue => e
+      render json: { 
+        status: 'error', 
+        message: e.message 
+      }, status: :unprocessable_entity
+    end
+  end
 
   # GET /gates
   # GET /gates.json
   def index
-    @gates = Gate.all
+    @building = Building.find(params[:building_id])
+    @gates = @building.gates
   end
 
   # GET /gates/1
@@ -14,19 +47,20 @@ class GatesController < ApplicationController
 
   # GET /gates/new
   def new
-    @gate = Gate.new
-    @buildings = Building.all
+    @gate = @building.gates.build
   end
 
   # GET /gates/1/edit
   def edit
+    @gate = Gate.find(params[:id])
     @buildings = Building.all
   end
 
   # POST /gates
   # POST /gates.json
   def create
-    @gate = Gate.new(gate_params)
+#    @gate = Gate.new(gate_params)
+@gate = @building.gates.build(gate_params)
 
     respond_to do |format|
       if @gate.save
@@ -42,6 +76,8 @@ class GatesController < ApplicationController
   # PATCH/PUT /gates/1
   # PATCH/PUT /gates/1.json
   def update
+@gate = Gate.find(params[:id])
+
     respond_to do |format|
       if @gate.update(gate_params)
         format.html { redirect_to @gate, notice: 'Gate was successfully updated.' }
@@ -63,7 +99,13 @@ class GatesController < ApplicationController
     end
   end
 
+
   private
+
+  def get_building
+    @building = Building.find(params[:building_id])
+  end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_gate
       @gate = Gate.find(params[:id])
@@ -71,6 +113,6 @@ class GatesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def gate_params
-      params.require(:gate).permit(:address, :device, :model, :relay, :building_id)
+      params.require(:gate).permit(:name, :address, :device, :model, :relay, :building_id)
     end
 end

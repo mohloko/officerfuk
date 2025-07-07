@@ -10,11 +10,11 @@
           <%= form_with model: @resident, html: { class: "needs-validation", novalidate: true } do |form| %>
             <!-- Building Selection -->
             <div class="form-group mb-4">
-              <%= form.label :building_id, "Prédio *", class: "form-label fw-bold" %>
+              <%= form.label :building_id, "Condomínio *", class: "form-label fw-bold" %>
               <%= form.select :building_id, options_for_select(@buildings.map { |b| [b.name, b.id] }), 
                   { include_blank: "Selecione um prédio" }, 
                   { class: "form-select", required: true } %>
-              <div class="invalid-feedback">Por favor selecione um prédio</div>
+              <div class="invalid-feedback">Por favor selecione um condomínio</div>
             </div>
 
             <!-- Basic Info Row -->
@@ -71,7 +71,7 @@
             <div class="row mb-4">
               <div class="col-md-6 mb-3">
                 <%= form.label :tipo, "Tipo *", class: "form-label fw-bold" %>
-                <%= form.text_field :tipo, class: "form-control", placeholder: "Número do apartamento" %>
+                <%= form.text_field :tipo, class: "form-control", placeholder: "Ex: Morador, Amigo" %>
               </div>
               <div class="col-md-6 mb-3">
                 <%= form.label :birthdate, "Nascimento *", class: "form-label fw-bold" %>

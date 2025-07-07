@@ -1,0 +1,106 @@
+<div class="container mt-4">
+  <h1>Gate Control Panel</h1>
+  
+  <div class="row">
+    <% @gates.each do |gate| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Gate #<%= gate.id %></h5>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              <small class="text-muted">
+                <strong>Address:</strong> <%= gate.address %><br>
+                <strong>Model:</strong> <%= gate.model %><br>
+                <strong>Device:</strong> <%= gate.device %><br>
+                <strong>Relay:</strong> <%= gate.relay %>
+              </small>
+            </p>
+            
+            <%= button_to "Activate Relay", 
+                activate_relay_gate_path(gate), 
+                method: :post,
+                class: "btn btn-primary btn-activate-relay",
+                data: { 
+                  gate_id: gate.id,
+                  confirm: "Are you sure you want to activate the relay for this gate?",
+                  disable_with: "Activating..."
+                },
+                remote: true %>
+          </div>
+          
+          <!-- Status display area -->
+          <div class="card-footer">
+            <div id="status-<%= gate.id %>" class="status-message"></div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- JavaScript for AJAX handling -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Handle AJAX responses
+  document.addEventListener('ajax:success', function(event) {
+    const response = event.detail[0];
+    const gateId = event.target.dataset.gateId;
+    const statusDiv = document.getElementById(`status-${gateId}`);
+    
+    if (response.status === 'success') {
+      statusDiv.innerHTML = `
+        <div class="alert alert-success alert-sm mb-0">
+          <i class="fas fa-check-circle"></i> ${response.message}
+        </div>
+      `;
+      // Auto-hide success message after 5 seconds
+      setTimeout(() => {
+        statusDiv.innerHTML = '';
+      }, 5000);
+    } else {
+      statusDiv.innerHTML = `
+        <div class="alert alert-danger alert-sm mb-0">
+          <i class="fas fa-exclamation-circle"></i> Error: ${response.message}
+        </div>
+      `;
+    }
+  });
+
+  document.addEventListener('ajax:error', function(event) {
+    const gateId = event.target.dataset.gateId;
+    const statusDiv = document.getElementById(`status-${gateId}`);
+    
+    statusDiv.innerHTML = `
+      <div class="alert alert-danger alert-sm mb-0">
+        <i class="fas fa-exclamation-triangle"></i> Connection error. Please try again.
+      </div>
+    `;
+  });
+});
+</script>
+
+<style>
+.card {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.btn-activate-relay {
+  width: 100%;
+}
+
+.alert-sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.status-message {
+  min-height: 20px;
+}
+</style>

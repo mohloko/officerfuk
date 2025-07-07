@@ -1,0 +1,90 @@
+<!-- app/views/gates/index.html.erb - Simplified version -->
+<div class="container mt-4">
+  <h1>Gate Control Panel</h1>
+  
+  <div class="row">
+    <% @gates.each do |gate| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Gate #<%= gate.id %></h5>
+          </div>
+          <div class="card-body">
+            <p class="card-text">
+              <small class="text-muted">
+                <strong>Address:</strong> <%= gate.address %><br>
+                <strong>Model:</strong> <%= gate.model %><br>
+                <strong>Device:</strong> <%= gate.device %><br>
+                <strong>Relay:</strong> <%= gate.relay %>
+              </small>
+            </p>
+            
+            <button type="button" 
+                    class="btn btn-primary w-100"
+                    data-gate-id="<%= gate.id %>"
+                    data-url="<%= activate_relay_gate_path(gate) %>"
+                    onclick="activateRelay(this)">
+              Activate Relay
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+function activateRelay(button) {
+  // Show confirmation dialog
+  if (!confirm("Are you sure you want to activate the relay for this gate?")) {
+    return;
+  }
+  
+  const gateId = button.dataset.gateId;
+  const url = button.dataset.url;
+  const originalText = button.textContent;
+  
+  // Disable button and show loading state
+  button.disabled = true;
+  button.textContent = 'Activating...';
+  
+  // Make AJAX request
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.status === 'success') {
+      // Show success alert
+      alert('✅ Success: ' + data.message);
+    } else {
+      // Show error alert
+      alert('❌ Error: ' + data.message);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('❌ Connection error. Please try again.');
+  })
+  .finally(() => {
+    // Re-enable button
+    button.disabled = false;
+    button.textContent = originalText;
+  });
+}
+</script>
+
+<style>
+.card {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+</style>

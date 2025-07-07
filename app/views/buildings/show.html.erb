@@ -1,62 +1,121 @@
-<div class="container">
-  <div>
-    <h1><%= @building.name %></h1>
-    <h3>Moradores</h3>
-  </div>
-  <div class="row">
-    <input id='myInput' onkeyup='searchTable()' type='text'>
-    <table id="myTable" class="table table-striped">
-      <thead>
-        <tr id='tableHeader'>
-          <th>Apartamento</th>
-          <th>Nome</th>
-          <th>RG</th>
-          <th>CPF</th>
-          <th>Tel. Comercial</th>
-          <th>Tel. Residencial</th>
-          <th>Celular</th>
-          <th>Condominio</th>
-          <th>Nascimento</th>
-          <th>Tipo</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <% @building.residents.each do |b| %>
-            <td><%= b.apartment %></td>
-            <td><%= b.name %></td>
-            <td><%= b.rg %></td>
-            <td><%= b.cpf %></td>
-            <td><%= b.workphone %></td>
-            <td> <%= b.homephone %></td>
-            <td> <%= b.mobile %></td>
-            <% if b.building != nil %>
-              <td><%= b.building.name %></td>
-            <% else %>
-              <td></td>
-            <% end %>
-            <td> <%= b.birthdate %></td>
-            <td> <%= b.tipo %></td>
-  
-         <tr>
-          <% end %>
-      <tbody>
-    </table>
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="display-4">
+        <i class="fas fa-building text-primary"></i> <%= @building.name %>
+      </h1>
+      <p class="lead text-muted">Lista de moradores</p>
+    </div>
+    <div>
 
+        <%= link_to '<i class="fas fa-plus-circle"></i> Novo Morador'.html_safe, 
+                    new_resident_path(building_id: @building.id), 
+                    class: 'btn btn-success' %>
+
+      <%= link_to '<i class="fas fa-arrow-left"></i> Voltar'.html_safe, 
+                  buildings_path, 
+                  class: 'btn btn-outline-secondary' %>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-5">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h3 class="h5 mb-0">
+        <i class="fas fa-users text-primary mr-2"></i> Moradores
+      </h3>
+      <div class="input-group" style="width: 300px;">
+        <div class="input-group-prepend">
+          <span class="input-group-text bg-white">
+            <i class="fas fa-search text-muted"></i>
+          </span>
+        </div>
+        <input id='residentSearch' onkeyup='searchTable()' type='text' 
+               class="form-control" placeholder="Buscar pessoa...">
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table id="residentTable" class="table table-hover mb-0">
+          <thead class="thead-light">
+            <tr id='tableHeader'>
+              <th><i class="fas fa-door-open mr-1"></i> Apartmento</th>
+              <th><i class="fas fa-user mr-1"></i> Nonme</th>
+              <th><i class="fas fa-id-card mr-1"></i> RG</th>
+              <th><i class="fas fa-id-card mr-1"></i> CPF</th>
+              <th><i class="fas fa-phone-alt mr-1"></i> Phones</th>
+              <th><i class="fas fa-home mr-1"></i> Condomínio</th>
+              <th><i class="fas fa-birthday-cake mr-1"></i> Nascimento</th>
+              <th><i class="fas fa-tag mr-1"></i> Tipo</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @building.residents.each do |resident| %>
+              <tr>
+                <td><%= resident.apartment %></td>
+                <td><strong><%= resident.name %></strong></td>
+                <td><%= resident.rg %></td>
+                <td><%= resident.cpf %></td>
+                <td>
+                  <% if resident.mobile.present? %>
+                    <div><i class="fas fa-mobile-alt text-muted mr-1"></i> <%= resident.mobile %></div>
+                  <% end %>
+                  <% if resident.homephone.present? %>
+                    <div><i class="fas fa-phone text-muted mr-1"></i> <%= resident.homephone %></div>
+                  <% end %>
+                  <% if resident.workphone.present? %>
+                    <div><i class="fas fa-briefcase text-muted mr-1"></i> <%= resident.workphone %></div>
+                  <% end %>
+                </td>
+                <td><%= resident.building&.name || '-' %></td>
+                <td><%= resident.birthdate.present? ? l(resident.birthdate) : '-' %></td>
+                <td>
+                  <span class="badge badge-<%= resident.tipo == 'Owner' ? 'success' : 'info' %>">
+                    <%= resident.tipo %>
+                  </span>
+                </td>
+                <td>
+                  <%= link_to '<i class="fas fa-eye"></i>'.html_safe, resident, 
+                              class: 'btn btn-sm btn-outline-primary mr-1', 
+                              title: 'View' %>
+                  <%= link_to '<i class="fas fa-edit"></i>'.html_safe, edit_resident_path(resident), 
+                              class: 'btn btn-sm btn-outline-secondary mr-1', 
+                              title: 'Edit' %>
+                  <%= button_to '<i class="fas fa-trash"></i>'.html_safe, resident,
+                       method: :delete,
+                       onclick: "return confirm('EXCLUIR Morador?')",
+                       class: "btn btn-sm btn-outline-danger" %>
+
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer bg-white">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="text-muted">
+          Mostrando <strong><%= @building.residents.count %></strong> moradores
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
 function searchTable() {
     var input, filter, found, table, tr, td, i, j;
-    input = document.getElementById("myInput");
+    input = document.getElementById("residentSearch");
     filter = input.value.toUpperCase();
-    table = document.getElementById("myTable");
+    table = document.getElementById("residentTable");
     tr = table.getElementsByTagName("tr");
     for (i = 0; i < tr.length; i++) {
         td = tr[i].getElementsByTagName("td");
         for (j = 0; j < td.length; j++) {
-            if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+            if (td[j].textContent.toUpperCase().indexOf(filter) > -1) {
                 found = true;
             }
         }
@@ -64,7 +123,7 @@ function searchTable() {
             tr[i].style.display = "";
             found = false;
         } else {
-if (tr[i].id != 'tableHeader'){tr[i].style.display = "none";}
+            if (tr[i].id != 'tableHeader') { tr[i].style.display = "none"; }
         }
     }
 }

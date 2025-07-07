@@ -1,0 +1,8 @@
+<h3>Criar Contato <%=   %></h3>
+<%= %>
+<%= form_with(model: [@building, @contact], local: true) do |form| %>
+  <%= form.text_field :name, placeholder: "Nome" %>
+  <%= form.text_field :phone, placeholder: "Telefone" %>
+  <%= form.text_field :phone2, placeholder: "Telefone 2" %>
+  <%= form.submit placeholder: "Criar Contato"%>
+<% end %>

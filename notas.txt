@@ -7,3 +7,16 @@ sarah.toguchi@icloud.com
 
 
 inertia svelte js
+
+
+https://www.reddit.com/r/rails/comments/1i48h5k/best_resources_for_learning_turbo_8_with_rails_8/
+
+
+https://www.reddit.com/r/webdev/comments/1h9lnwe/what_is_the_best_open_source_alternative_to/
+https://dev.to/tailwindcss/tailwind-plus-alternatives-g0l
+
+
+
+model = tipo
+device = 0-7
+relay 1-4

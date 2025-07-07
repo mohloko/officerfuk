@@ -5,7 +5,7 @@ Rails.application.routes.draw do
 
   get 'static_pages/home'
   get 'static_pages/test'
-  root 'static_pages#home'
+  root 'buildings#index'
   get 'sessions/new'
   get 'users/new'
 
@@ -25,13 +25,19 @@ get "buildings/:building_id/orders/delivered", to: "orders#delivered", as: "buil
   resources :cars
 #  resources :orders
   resources :contacts
-  resources :gates
+#  resources :gates
 
   resources :buildings do
     resources :contacts, shallow: true
     resources :orders, shallow: true
+    resources :gates, shallow: true
   end
 
+resources :gates do
+  member do
+    post :activate_relay
+  end
+end
 
   get '/login',   to: 'sessions#new'
   post '/login',   to: 'sessions#create'

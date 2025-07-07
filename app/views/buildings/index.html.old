@@ -1,0 +1,53 @@
+<h1>Condomínios</h1>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Ramal</th>
+      <th bgcolor="red">Condomínio</th>
+      <th colspan="1"></th>
+      <th colspan="1"></th>
+      <th colspan="1"></th>
+      <th colspan="1"></th>
+      <th colspan="1"></th>
+      <th colspan="1"></th>
+      <th colspan="1"></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <% @buildings.each do |b| %>
+        <td><%= b.ramal %></td>
+        <td><%= link_to b.name, building_path(b) %></td>
+        <td><%= link_to 'Tels. Úteis', building_contacts_path(b) %></td>
+        <td><%= link_to image_tag('telephone.png'), new_building_contact_path(b) %></td>
+        
+        <% if b.orders.where(delivered: nil).count > 0 %>
+          <td style="background: red;"><%= link_to 'Encomendas!', building_orders_path(b), style: 'color:#FFF;' %></td>
+
+         <% else %>
+          <td><%= link_to 'Encomendas', building_orders_path(b) %></td>
+
+        <% end %>
+
+
+        <td><%= link_to image_tag("addpack.png"), new_building_order_path(b) %></td>
+        <td><%= link_to 'Ver', b %></td>
+        <td><%= link_to 'Editar', edit_building_path(b) %></td>
+
+        <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "You sure?" } %></td>
+<td>
+
+<%#= button_to "Delete", b, form: { data: { turbo_confirm: "Are you sure?" } }, method: :delete %>
+<%#= button_to 'Delete', building_path(b), form: { data: { turbo_confirm: "Are you sure?" } }, method: :delete %>
+</td>
+
+        <%#= link_to "Excluir", b, method: :delete, data: { confirm: "Deseja realmente excluir?" } %>
+
+    </tr>
+      <% end %>
+
+  <tbody>
+
+</table>

@@ -1,0 +1,58 @@
+<div class="container mt-5">
+  <% if flash[:notice] %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= flash[:notice] %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="card-title mb-3">
+        <i class="fas fa-box-open me-2"></i>
+        Encomendas Recebidas do <%= @building.name %>
+      </h1>
+
+      <p>
+        <%= link_to "Ver recebidas e entregues", building_orders_delivered_path, class: "btn btn-outline-primary btn-sm" %>
+      </p>
+
+      <table class="table table-striped align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Cadastrado às</th>
+            <th>Destinatário</th>
+            <th>Apartamento</th>
+            <th>Guichê</th>
+            <th>Entregue à</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @undelivered_orders.each do |b| %>
+            <tr>
+              <td><%= b.created_at.strftime("%d/%m/%y %Hh%Mm") %></td>
+              <td><%= b.recipient %></td>
+              <td><%= b.apartment %></td>
+              <td><%= b.mailbox %></td>
+
+              <%= form_with model: b, local: true do |form| %>
+                <td>
+                  <%= form.text_field :delivered, placeholder: "Entregue à", class: "form-control" %>
+                </td>
+                <td class="d-flex gap-2">
+                  <button class="btn btn-success" type="submit" title="Confirmar entrega">
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <%= button_to b, method: :delete, data: { confirm: "Confirma Exclusão?" }, class: "btn btn-outline-danger", title: "Excluir" do %>
+                    <i class="fas fa-trash-alt"></i>
+                  <% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

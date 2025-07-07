@@ -32,6 +32,23 @@ class OrdersController < ApplicationController
 
   end
 
+
+def delivered
+  @delivered_orders = Order.delivered
+                          .where(building: @building)
+                          .includes(:building)
+  
+  # Apply filters if present
+  @delivered_orders = @delivered_orders.where("recipient ILIKE ?", "%#{params[:recipient]}%") if params[:recipient].present?
+  @delivered_orders = @delivered_orders.where(apartment: params[:apartment]) if params[:apartment].present?
+  @delivered_orders = @delivered_orders.where(mailbox: params[:mailbox]) if params[:mailbox].present?
+  @delivered_orders = @delivered_orders.where("updated_at >= ?", params[:start_date]) if params[:start_date].present?
+  @delivered_orders = @delivered_orders.where("updated_at <= ?", params[:end_date].to_date.end_of_day) if params[:end_date].present?
+  
+  # Kaminari pagination
+  @delivered_orders = @delivered_orders.order(updated_at: :desc).page(params[:page]).per(25)
+end
+
   def create
     @order = @building.orders.build(order_params)
 

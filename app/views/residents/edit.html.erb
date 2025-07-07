@@ -1,101 +1,373 @@
-<!-- https://bbbootstrap.com/snippets/request-demo-form-validation-12274818 -->
-<div class="container-fluid px-1 py-5 mx-auto">
-    <div class="row d-flex justify-content-center">
-      <div class="card">
-        <h3>Dados Pessoais</h3>
+<% content_for :title, "Editar Morador" %>
 
-   <div class="row justify-content-between text-left">
-       <%= form_with model: @resident do |form| %>
-         <%#= form.select(:building_id, options_for_select(@buildings.map { |b| [b.name, b.id]}) ) %>
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      
+      <!-- Header Section -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-1">
+            <i class="fas fa-user-edit text-primary me-2"></i>
+            Editar Morador
+          </h1>
+          <p class="text-muted mb-0">Atualize as informações do morador</p>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="btn-group" role="group">
+          <%= link_to @resident, class: "btn btn-outline-secondary btn-sm" do %>
+            <i class="fas fa-eye me-1"></i> Visualizar
+          <% end %>
+          <%= link_to residents_path, class: "btn btn-outline-primary btn-sm" do %>
+            <i class="fas fa-arrow-left me-1"></i> Voltar
+          <% end %>
+        </div>
+      </div>
 
-<%= form.select :building_id,
-  options_from_collection_for_select(
-    Building.all, :id, :name, form.object.building_id)
-%>
+      <%= form_with model: @resident, local: true, html: { class: "needs-validation", novalidate: true } do |form| %>
+        
+        <!-- Error Messages -->
+        <% if @resident.errors.any? %>
+          <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Por favor, corrija os seguintes erros:</strong>
+            <ul class="mb-0 mt-2">
+              <% @resident.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% end %>
 
-           <div class="row justify-content-between text-left">
-             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Apartamento<span class="text-danger"> *</span></label>
-               <%= form.text_field :apartment, placeholder: "Apartamento" %>
-             </div>
-             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Nome<span class="text-danger"> *</span></label>
-               <%= form.text_field :name, placeholder: "Nome" %>
-             </div>
-           </div>
+        <!-- Personal Data Card -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-user me-2"></i>
+              Dados Pessoais
+            </h5>
+          </div>
+          
+          <div class="card-body">
+            <!-- Building Selection -->
+            <div class="row mb-3">
+              <div class="col-12">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-building text-primary me-1"></i>
+                  Edifício <span class="text-danger">*</span>
+                </label>
+                <%= form.select :building_id,
+                  options_from_collection_for_select(Building.all, :id, :name, form.object.building_id),
+                  { prompt: "Selecione um edifício" },
+                  { class: "form-select", required: true }
+                %>
+                <div class="invalid-feedback">
+                  Por favor, selecione um edifício.
+                </div>
+              </div>
+            </div>
 
-           <div class="row justify-content-between text-left">
-             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Email<span class="text-danger"> *</span></label>
-               <%= form.text_field :email, placeholder: "Seu melhor email" %>
-             </div>
-             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">RG<span class="text-danger"> *</span></label>
-               <%= form.text_field :rg, placeholder: "RG" %>
-             </div>
-               <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">CPF<span class="text-danger"> *</span></label>
-               <%= form.text_field :cpf, placeholder: "CPF" %>
-             </div>
-           </div>
+            <!-- Apartment and Name -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-door-open text-primary me-1"></i>
+                  Apartamento <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :apartment, 
+                  class: "form-control", 
+                  placeholder: "Ex: 101, 202A", 
+                  required: true 
+                %>
+                <div class="invalid-feedback">
+                  Por favor, informe o apartamento.
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-signature text-primary me-1"></i>
+                  Nome Completo <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :name, 
+                  class: "form-control", 
+                  placeholder: "Nome completo do morador", 
+                  required: true 
+                %>
+                <div class="invalid-feedback">
+                  Por favor, informe o nome completo.
+                </div>
+              </div>
+            </div>
 
-           <div class="row justify-content-between text-left">
-             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Tel. Comercial<span class="text-danger"> *</span></label>
-               <%= form.text_field :workphone, placeholder: "Telefone Comercial" %>
-             </div>
-             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Tel. Residecial<span class="text-danger"> *</span></label>
-               <%= form.text_field :homephone, placeholder: "Telefone Residencial" %>
-             </div>
-             <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Celular<span class="text-danger"> *</span></label>
-               <%= form.text_field :mobile, placeholder: "Celular" %>
-             </div>
-           </div>
+            <!-- Email, RG, CPF -->
+            <div class="row mb-3">
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-envelope text-primary me-1"></i>
+                  Email
+                </label>
+                <%= form.email_field :email, 
+                  class: "form-control", 
+                  placeholder: "seu@email.com"
+                %>
+              </div>
+              
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-id-card text-primary me-1"></i>
+                  RG
+                </label>
+                <%= form.text_field :rg, 
+                  class: "form-control", 
+                  placeholder: "00.000.000-0"
+                %>
+              </div>
+              
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-fingerprint text-primary me-1"></i>
+                  CPF
+                </label>
+                <%= form.text_field :cpf, 
+                  class: "form-control", 
+                  placeholder: "000.000.000-00"
+                %>
+              </div>
+            </div>
 
-           <div class="row justify-content-between text-left">
-             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Tipo<span class="text-danger"> *</span></label>
-               <%= form.text_field :tipo, placeholder: "Tipo" %>
-             </div>
-             <div class="form-group col-sm-6 flex-column d-flex"> <label class="form-control-label px-3">Nascimento<span class="text-danger"> *</span></label>
-               <%= form.date_select :birthdate, start_year: 1900, end_year: Time.now.year %>
-             </div>
-           </div>
+            <!-- Phone Numbers -->
+            <div class="row mb-3">
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-briefcase text-primary me-1"></i>
+                  Telefone Comercial
+                </label>
+                <%= form.telephone_field :workphone, 
+                  class: "form-control", 
+                  placeholder: "(11) 3000-0000" 
+                %>
+              </div>
+              
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-home text-primary me-1"></i>
+                  Telefone Residencial
+                </label>
+                <%= form.telephone_field :homephone, 
+                  class: "form-control", 
+                  placeholder: "(11) 3000-0000" 
+                %>
+              </div>
+              
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-mobile-alt text-primary me-1"></i>
+                  Celular
+                </label>
+                <%= form.telephone_field :mobile, 
+                  class: "form-control", 
+                  placeholder: "(11) 90000-0000"
+                %>
+              </div>
+            </div>
 
+            <!-- Type and Birth Date -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-tag text-primary me-1"></i>
+                  Tipo
+                </label>
+                <%= form.select :tipo, 
+                  [
+                    ['Proprietário', 'proprietario'], 
+                    ['Inquilino', 'inquilino'], 
+                    ['Responsável', 'responsavel'],
+                    ['Dependente', 'dependente']
+                  ], 
+                  { prompt: "Selecione o tipo" },
+                  { class: "form-select" }
+                %>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-birthday-cake text-primary me-1"></i>
+                  Data de Nascimento
+                </label>
+                <%= form.date_field :birthdate, 
+                  class: "form-control", 
+                  max: Date.current
+                %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicles Card -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-car me-2"></i>
+              Veículos
+            </h5>
+          </div>
+          
+          <div class="card-body">
+            <%= form.fields_for :cars do |f| %>
+              <div class="border rounded p-3 mb-3 bg-light">
+                <div class="row">
+                  <div class="col-lg-3 col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                      <i class="fas fa-car-side text-success me-1"></i>
+                      Modelo
+                    </label>
+                    <%= f.text_field :model, 
+                      class: "form-control", 
+                      placeholder: "Ex: Civic, Corolla" 
+                    %>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                      <i class="fas fa-industry text-success me-1"></i>
+                      Marca
+                    </label>
+                    <%= f.text_field :brand, 
+                      class: "form-control", 
+                      placeholder: "Ex: Honda, Toyota" 
+                    %>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                      <i class="fas fa-palette text-success me-1"></i>
+                      Cor
+                    </label>
+                    <%= f.text_field :color, 
+                      class: "form-control", 
+                      placeholder: "Ex: Branco, Preto" 
+                    %>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                      <i class="fas fa-hashtag text-success me-1"></i>
+                      Placa
+                    </label>
+                    <%= f.text_field :plate, 
+                      class: "form-control", 
+                      placeholder: "ABC-1234" 
+                    %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+            
+            <!-- Add Vehicle Button -->
+            <div class="text-center">
+              <button type="button" class="btn btn-outline-success btn-sm">
+                <i class="fas fa-plus me-1"></i>
+                Adicionar Veículo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-2 mb-md-0">
+                <%= link_to residents_path, class: "btn btn-outline-secondary w-100" do %>
+                  <i class="fas fa-times me-1"></i>
+                  Cancelar
+                <% end %>
+              </div>
+              
+              <div class="col-md-6">
+                <%= form.submit "Atualizar Morador", 
+                  class: "btn btn-primary w-100", 
+                  data: { 
+                    confirm: "Tem certeza que deseja atualizar os dados deste morador?",
+                    disable_with: "<i class='fas fa-spinner fa-spin me-1'></i> Salvando..."
+                  } 
+                %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <% end %>
     </div>
-    </div>
-    </div>
-<div class="container-fluid px-1 py-5 mx-auto">
-    <div class="row d-flex justify-content-center">
-      <div class="card">
-        <h2>Veículos</h2>
-           <%= form.fields_for :cars do |f| %>       
-             <div class="row justify-content-between text-left">
-               <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Modelo<span class="text-danger"> *</span></label>
-                 <%= f.text_field :model, placeholder: "Modelo" %>
-               </div>
-
-               <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Marca<span class="text-danger"> *</span></label>
-                 <%= f.text_field :brand, placeholder: "Marca" %>
-               </div>
-
-               <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Color<span class="text-danger"> *</span></label>
-                 <%= f.text_field :color, placeholder: "Color" %>
-               </div>
-
-               <div class="form-group col-sm-3 flex-column d-flex"> <label class="form-control-label px-3">Placa<span class="text-danger"> *</span></label>
-                 <%= f.text_field :plate, placeholder: "Plate" %>
-               </div>
-             </div>
-           <% end %>
-
-
-           <div class="row justify-content-end">
-             <div class="form-group col-sm-4 p-3">
-               <%= form.submit value="Salvar", class: "btn btn-block btn-primary w-100" %>
-
-             </div>
-
-           </div>
-
-       <% end %>
-
-    </div>
+  </div>
 </div>
 
-</div>
-</div>
-</div>
+<!-- Custom Styles -->
+<style>
+  .card {
+    border: none;
+    border-radius: 10px;
+  }
+  
+  .card-header {
+    border-radius: 10px 10px 0 0 !important;
+    border-bottom: none;
+  }
+  
+  .form-label {
+    color: #495057;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+  
+  .text-danger {
+    font-weight: bold;
+  }
+  
+  .btn {
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  
+  .invalid-feedback {
+    display: block;
+  }
+</style>
+
+<!-- Form Validation Script -->
+<script>
+  // Bootstrap form validation
+  (function() {
+    'use strict';
+    window.addEventListener('load', function() {
+      var forms = document.getElementsByClassName('needs-validation');
+      var validation = Array.prototype.filter.call(forms, function(form) {
+        form.addEventListener('submit', function(event) {
+          if (form.checkValidity() === false) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      });
+    }, false);
+  })();
+
+  // Auto-dismiss alerts after 5 seconds
+  setTimeout(function() {
+    var alert = document.querySelector('.alert-danger');
+    if (alert) {
+      var bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    }
+  }, 5000);
+</script>

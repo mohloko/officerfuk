@@ -33,6 +33,13 @@ class GatesController < ApplicationController
     end
   end
 
+######
+ def mail_gates
+    @gates = @building.gates.where(kind: 'mail')
+    render 'mail_gates' # This will render app/views/gates/mail_gates.html.erb
+  end
+####
+
   # GET /gates
   # GET /gates.json
   def index
@@ -44,6 +51,13 @@ class GatesController < ApplicationController
   # GET /gates/1.json
   def show
   end
+
+  def mail
+    @building = Building.find(params[:building_id])
+    @gates = @building.gates.where(kind: 'mail')
+    render 'mail_gates' # This will render app/views/gates/mail_gates.html.erb
+  end
+
 
   # GET /gates/new
   def new

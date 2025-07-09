@@ -1,16 +1,412 @@
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!-- app/views/buildings/mail_and_emergency.html.erb -->
+<div class="container mt-4">
+  <h1>Centro de Controle - <%= @building.name %></h1>
+  <p class="text-muted mb-4">Acione portões de correio e entre em contato com pessoas importantes</p>
+  
+  <!-- Mail Gates Section -->
+  <div class="mb-5">
+    <h2 class="h4 mb-3">
+      <i class="fas fa-mail-bulk me-2"></i>
+      Portões de Correio
+    </h2>
+    
+    <% if @mail_gates.any? %>
+      <div class="row">
+        <% @mail_gates.each do |gate| %>
+          <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card border-primary">
+              <div class="card-header bg-primary text-white">
+                <h6 class="card-title mb-0">
+                  <i class="fas fa-door-open me-1"></i>
+                  ID<%= "#{gate.id} - #{gate.name}" %>
+                </h6>
+              </div>
+              <div class="card-body">
+                <p class="card-text">
+                  <small class="text-muted">
+                    <i class="fas fa-cog me-1"></i>
+                    Tipo: <%= gate.kind&.capitalize %>
+                  </small>
+                </p>
+                
+                <div class="btn-group w-100" role="group">
+                  <button type="button" 
+                          class="btn btn-primary"
+                          data-gate-id="<%= gate.id %>"
+                          data-url="<%= activate_relay_building_gate_path(@building, gate) %>"
+                          onclick="activateGateRelay(this)">
+                    <i class="fas fa-unlock me-1"></i>
+                    Acionar
+                  </button>
+                  <button type="button" 
+                          class="btn btn-outline-primary"
+                          data-gate-id="<%= gate.id %>"
+                          onclick="showGateInfo('<%= gate.id %>', '<%= gate.name %>', '<%= gate.address %>')">
+                    <i class="fas fa-info me-1"></i>
+                    Info
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        Nenhum portão de correio configurado para este prédio.
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Emergency Contacts Section -->
+  <div class="mb-5">
+    <h2 class="h4 mb-3">
+      <i class="fas fa-phone-alt me-2"></i>
+      Contatos de Emergência
+    </h2>
+    
+    <% if @emergency_contacts.any? %>
+      <div class="row">
+        <% @emergency_contacts.each do |contact| %>
+          <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card border-danger">
+              <div class="card-header bg-danger text-white">
+                <h6 class="card-title mb-0">
+                  <i class="fas fa-user me-1"></i>
+                  <%= contact.name %>
+                </h6>
+              </div>
+              <div class="card-body">
+                <p class="card-text">
+                  <small class="text-muted">
+                    <i class="fas fa-phone me-1"></i>
+                    <%= contact.phone %>
+                    <% if contact.phone2.present? %>
+                      <br><i class="fas fa-mobile-alt me-1"></i>
+                      <%= contact.phone2 %>
+                    <% end %>
+                  </small>
+                </p>
+                
+                <div class="btn-group w-100" role="group">
+                  <button type="button" 
+                          class="btn btn-danger"
+                          data-contact-id="<%= contact.id %>"
+                          data-url="<%= call_contact_building_contact_path(@building, contact) %>"
+                          onclick="callContact(this, '<%= contact.phone %>')">
+                    <i class="fas fa-phone me-1"></i>
+                    Ligar
+                  </button>
+                  <% if contact.phone2.present? %>
+                    <button type="button" 
+                            class="btn btn-outline-danger"
+                            data-contact-id="<%= contact.id %>"
+                            onclick="callContact(this, '<%= contact.phone2 %>')">
+                      <i class="fas fa-mobile-alt me-1"></i>
+                      Cel
+                    </button>
+                  <% end %>
+                  <button type="button" 
+                          class="btn btn-outline-danger"
+                          onclick="showContactInfo('<%= contact.name %>', '<%= contact.phone %>', '<%= contact.phone2 %>')">
+                    <i class="fas fa-info me-1"></i>
+                    Info
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        Nenhum contato de emergência configurado para este prédio.
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Quick Actions Section -->
+  <div class="mb-5">
+    <h2 class="h4 mb-3">
+      <i class="fas fa-bolt me-2"></i>
+      Ações Rápidas
+    </h2>
+    
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <div class="card border-warning">
+          <div class="card-body text-center">
+            <h5 class="card-title">
+              <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+              Emergência Geral
+            </h5>
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-warning" onclick="emergencyAction('fire')">
+                <i class="fas fa-fire me-1"></i>
+                Bombeiros
+              </button>
+              <button type="button" class="btn btn-warning" onclick="emergencyAction('police')">
+                <i class="fas fa-shield-alt me-1"></i>
+                Polícia
+              </button>
+              <button type="button" class="btn btn-warning" onclick="emergencyAction('medical')">
+                <i class="fas fa-ambulance me-1"></i>
+                SAMU
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <div class="card border-success">
+          <div class="card-body text-center">
+            <h5 class="card-title">
+              <i class="fas fa-tools text-success me-2"></i>
+              Manutenção
+            </h5>
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-success" onclick="maintenanceAction('electrical')">
+                <i class="fas fa-bolt me-1"></i>
+                Elétrica
+              </button>
+              <button type="button" class="btn btn-success" onclick="maintenanceAction('plumbing')">
+                <i class="fas fa-wrench me-1"></i>
+                Hidráulica
+              </button>
+              <button type="button" class="btn btn-success" onclick="maintenanceAction('general')">
+                <i class="fas fa-hammer me-1"></i>
+                Geral
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-$(document).ready(function(){
-  $("p").click(function(){
-    $(this).hide();
+// Gate activation function
+function activateGateRelay(button) {
+  const gateId = button.dataset.gateId;
+  const url = button.dataset.url;
+  
+  Swal.fire({
+    title: 'Acionar Portão?',
+    text: `Confirmar acionamento do portão #${gateId}?`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#0d6efd',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Acionar!',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      performAjaxAction(url, 'Acionando portão...', 'Portão acionado com sucesso!');
+    }
   });
-});
+}
+
+// Contact calling function
+function callContact(button, phone) {
+  const url = button.dataset.url;
+  
+  Swal.fire({
+    title: 'Iniciar Ligação?',
+    text: `Ligar para ${phone}?`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ligar!',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      performAjaxAction(url, 'Iniciando ligação...', 'Ligação iniciada!');
+    }
+  });
+}
+
+// Show gate info
+function showGateInfo(id, name, address) {
+  Swal.fire({
+    title: `Portão ${id}`,
+    html: `
+      <div class="text-start">
+        <p><strong>Nome:</strong> ${name}</p>
+        <p><strong>Endereço:</strong> ${address || 'Não informado'}</p>
+        <p><strong>Tipo:</strong> Mail</p>
+      </div>
+    `,
+    icon: 'info',
+    confirmButtonText: 'OK'
+  });
+}
+
+// Show contact info
+function showContactInfo(name, phone, phone2) {
+  Swal.fire({
+    title: `Contato: ${name}`,
+    html: `
+      <div class="text-start">
+        <p><strong>Telefone:</strong> ${phone}</p>
+        ${phone2 ? `<p><strong>Celular:</strong> ${phone2}</p>` : ''}
+      </div>
+    `,
+    icon: 'info',
+    confirmButtonText: 'OK'
+  });
+}
+
+// Emergency actions
+function emergencyAction(type) {
+  const numbers = {
+    fire: '193',
+    police: '190',
+    medical: '192'
+  };
+  
+  const names = {
+    fire: 'Bombeiros',
+    police: 'Polícia',
+    medical: 'SAMU'
+  };
+  
+  Swal.fire({
+    title: `Ligar para ${names[type]}?`,
+    text: `Número: ${numbers[type]}`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ffc107',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ligar!',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      // Simulate emergency call
+      window.open(`tel:${numbers[type]}`, '_self');
+      Swal.fire('Ligação iniciada!', `Ligando para ${names[type]}`, 'success');
+    }
+  });
+}
+
+// Maintenance actions
+function maintenanceAction(type) {
+  Swal.fire({
+    title: `Solicitar Manutenção ${type}`,
+    text: 'Deseja abrir uma solicitação de manutenção?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#198754',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Solicitar!',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      // Here you could redirect to a maintenance request form
+      Swal.fire('Solicitação enviada!', 'Sua solicitação de manutenção foi registrada.', 'success');
+    }
+  });
+}
+
+// Generic AJAX action performer
+function performAjaxAction(url, loadingText, successText) {
+  Swal.fire({
+    title: loadingText,
+    text: 'Por favor aguarde...',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    showConfirmButton: false,
+    didOpen: () => {
+      Swal.showLoading();
+    }
+  });
+  
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.status === 'success') {
+      Swal.fire({
+        title: successText,
+        text: data.message,
+        icon: 'success',
+        confirmButtonColor: '#198754',
+        timer: 3000,
+        timerProgressBar: true
+      });
+    } else {
+      Swal.fire({
+        title: 'Erro!',
+        text: data.message,
+        icon: 'error',
+        confirmButtonColor: '#dc3545'
+      });
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    Swal.fire({
+      title: 'Erro de Conexão!',
+      text: 'Falha na comunicação.',
+      icon: 'error',
+      confirmButtonColor: '#dc3545'
+    });
+  });
+}
 </script>
-</head>
-<body>
 
-<p>If you click on me, I will disappear.</p>
-<p>Click me away!</p>
-<p>Click me too!</p>
+<style>
+.card {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
 
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.btn-group .btn {
+  flex: 1;
+}
+
+.card-header {
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+
+.alert {
+  border: none;
+  border-left: 4px solid;
+}
+
+.alert-info {
+  border-left-color: #0dcaf0;
+}
+
+.alert-warning {
+  border-left-color: #ffc107;
+}
+
+h1, h2 {
+  font-weight: 600;
+}
+
+.text-muted {
+  font-size: 0.875rem;
+}
+</style>

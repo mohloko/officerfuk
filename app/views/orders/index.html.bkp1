@@ -1,0 +1,145 @@
+<h1>Encomendas Recebidas do <%= @building.name %></h1>
+Ver <%= link_to "recebidas e entregues", building_orders_delivered_path %>
+<div>
+  <%= link_to "Cadastrar Encomenda", new_building_order_path(@building) %>
+</div>
+  <div class="btn-group" role="group" aria-label="Guichês">
+    <% @gates.each do |gate| %>
+      <button type="button" class="btn btn-primary"
+          data-gate-id="<%= gate.id %>"
+          data-url="<%= activate_relay_gate_path(gate) %>"
+          onclick="activateRelay(this)">
+        <%= gate.name %>
+      </button>
+    <% end %>
+  </div>
+
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Cadastrado às</th>
+      <th>Destinatário</th>
+      <th>Apartamento</th>
+      <th>Guichê</th>
+      <th>Entregue à</th>
+      <th colspan="1"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <%# @orders.each do |b| %>
+      <% @undelivered_orders.each do |b| %>
+        <td> <%= b.created_at.strftime("%d/%m/%y %Hh%Mm") %></td>
+        <td> <%= b.recipient %></td>
+        <td> <%= b.apartment %></td>
+        <td> <%= b.mailbox %></td>
+
+        <%= form_with model:  b do|form| %>
+          <td><%= form.text_field :delivered, placeholder: "Entregue à" %></td>
+          <td><%= form.submit %></td>
+        <% end %>
+
+        <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "Confirma Exclusão?" } %></td>
+
+        <%#= link_to "Excluir", b, method: :delete, data: { confirm: "Deseja realmente excluir?" } %>
+
+    </tr>
+      <% end %>
+
+  <tbody>
+
+</table>
+
+
+
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+function activateRelay(button) {
+  const gateId = button.dataset.gateId;
+  const url = button.dataset.url;
+
+  // Show confirmation dialog with SweetAlert2
+  Swal.fire({
+    title: 'Tem certeza?',
+    text: `Confirmar acionamento #${gateId}?`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Acionar!',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      // Show loading dialog
+      Swal.fire({
+        title: 'Acionando Relay...',
+        text: 'Por favor aguarde o acionamento.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      // Make AJAX request
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          // Show success alert
+          Swal.fire({
+            title: 'Acionado com sucesso!',
+            text: data.message,
+            icon: 'success',
+            confirmButtonColor: '#28a745',
+            timer: 3000,
+            timerProgressBar: true,
+            showConfirmButton: true,
+            confirmButtonText: 'OK'
+          });
+        } else {
+          // Show error alert
+          Swal.fire({
+            title: 'Error!',
+            text: data.message,
+            icon: 'error',
+            confirmButtonColor: '#dc3545',
+            confirmButtonText: 'Try Again'
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        Swal.fire({
+          title: 'Connection Error!',
+          text: 'Falha ao acionar relé.',
+          icon: 'error',
+          confirmButtonColor: '#dc3545',
+          confirmButtonText: 'Try Again'
+        });
+      });
+    }
+  });
+}
+</script>
+
+<style>
+.card {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+</style>

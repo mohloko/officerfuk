@@ -11,6 +11,9 @@ class OrdersController < ApplicationController
 #    @orders = Order.all
     @orders = @building.orders.all.order("created_at ASC")
 
+    @gates = @building.gates.where(kind: 'mail')
+
+
 
 #    @undelivered_orders = Order.where(delivered: nil)
     @undelivered_orders = @building.orders.where(delivered: nil)
@@ -30,6 +33,10 @@ class OrdersController < ApplicationController
     @order = @building.orders.build
 
 
+  end
+
+  def mailbox
+    @mailbox = @building.gates.where(kind: 'mail')
   end
 
 

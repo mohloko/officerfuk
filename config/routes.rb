@@ -12,6 +12,7 @@ Rails.application.routes.draw do
 #get "buildings/:id/:user_id", to: "orders#delivered"
 
 get "buildings/:building_id/orders/delivered", to: "orders#delivered", as: "building_orders_delivered"
+get "buildings/:building_id/gates/mail", to: "gates#mail", as: "building_gates_mail"
 
 #  get 'building/orders#delivered'
 #  get 'buildings/index'
@@ -31,13 +32,22 @@ get "buildings/:building_id/orders/delivered", to: "orders#delivered", as: "buil
     resources :contacts, shallow: true
     resources :orders, shallow: true
     resources :gates, shallow: true
+
+  get 'mailbox', to: 'buildings#mailbox', as: 'mailbox'
+
   end
+
+  # New route for mail gates
+  get 'gates/mail', to: 'gates#mail_gates', as: 'mail_gates'
 
 resources :gates do
   member do
     post :activate_relay
   end
 end
+
+
+
 
   get '/login',   to: 'sessions#new'
   post '/login',   to: 'sessions#create'

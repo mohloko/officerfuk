@@ -13,8 +13,7 @@ class BuildingsController < ApplicationController
   end
 
   def edit
-        @building = Building.find(params[:id])
-
+    @building = Building.find(params[:id])
   end
 
   def update

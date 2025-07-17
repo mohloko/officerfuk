@@ -30,9 +30,9 @@
                   <th scope="col">
                     <i class="fas fa-building me-1"></i>Condomínio
                   </th>
-                  <th scope="col" class="text-center">Contatos</th>
-                  <th scope="col" class="text-center">Encomendas</th>
                   <th scope="col" class="text-center">Ações</th>
+                  <th scope="col" class="text-center">Encomendas</th>
+                  <th scope="col" class="text-center">Contatos</th>
                 </tr>
               </thead>
               <tbody>
@@ -51,50 +51,7 @@
                       <% end %>
                     </td>
 
-                    <!-- Contacts Section -->
-                    <td class="text-center align-middle">
-                      <div class="btn-group" role="group">
-                        <%= link_to building_contacts_path(building), 
-                            class: "btn btn-outline-info btn-sm",
-                            title: "Ver Telefones Úteis" do %>
-                          <i class="fas fa-phone-alt me-1"></i>Tels. Úteis
-                        <% end %>
-                        <%= link_to new_building_contact_path(building), 
-                            class: "btn btn-outline-success btn-sm",
-                            title: "Adicionar Contato" do %>
-                          <i class="fas fa-plus"></i>
-                        <% end %>
-                      </div>
-                    </td>
 
-                    <!-- Orders Section -->
-                    <td class="text-center align-middle">
-                      <% pending_orders = building.orders.where(delivered: nil).count %>
-                      <div class="btn-group" role="group">
-                        <% if pending_orders > 0 %>
-                          <%= link_to building_orders_path(building), 
-                              class: "btn btn-danger btn-sm position-relative",
-                              title: "Encomendas Pendentes" do %>
-                            <i class="fas fa-exclamation-triangle me-1"></i>Encomendas
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning">
-                              <%= pending_orders %>
-                            </span>
-                          <% end %>
-                        <% else %>
-                          <%= link_to building_orders_path(building), 
-                              class: "btn btn-outline-primary btn-sm",
-                              title: "Ver Encomendas" do %>
-                            <i class="fas fa-box me-1"></i>Encomendas
-                          <% end %>
-                        <% end %>
-                        
-                        <%= link_to new_building_order_path(building), 
-                            class: "btn btn-outline-success btn-sm",
-                            title: "Adicionar Encomenda" do %>
-                          <i class="fas fa-plus"></i>
-                        <% end %>
-                      </div>
-                    </td>
 
                     <!-- Actions -->
                     <td class="text-center align-middle">
@@ -128,6 +85,58 @@
                         <%# end %>
                       </div>
                     </td>
+
+
+
+                    <!-- Orders Section -->
+                    <td class="text-center align-middle">
+                      <% pending_orders = building.orders.where(delivered: nil).count %>
+                      <div class="btn-group" role="group">
+                        <% if pending_orders > 0 %>
+                          <%= link_to building_orders_path(building), 
+                              class: "btn btn-danger btn-sm position-relative",
+                              title: "Encomendas Pendentes" do %>
+                            <i class="fas fa-exclamation-triangle me-1"></i>Encomendas
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning">
+                              <%= pending_orders %>
+                            </span>
+                          <% end %>
+                        <% else %>
+                          <%= link_to building_orders_path(building), 
+                              class: "btn btn-outline-primary btn-sm",
+                              title: "Ver Encomendas" do %>
+                            <i class="fas fa-box me-1"></i>Encomendas
+                          <% end %>
+                        <% end %>
+                        
+                        <%= link_to new_building_order_path(building), 
+                            class: "btn btn-outline-success btn-sm",
+                            title: "Adicionar Encomenda" do %>
+                          <i class="fas fa-plus"></i>
+                        <% end %>
+                      </div>
+                    </td>
+
+
+
+                    <!-- Contacts Section -->
+                    <td class="text-center align-middle">
+                      <div class="btn-group" role="group">
+                        <%= link_to building_contacts_path(building), 
+                            class: "btn btn-outline-info btn-sm",
+                            title: "Ver Telefones Úteis" do %>
+                          <i class="fas fa-phone-alt me-1"></i>Tels. Úteis
+                        <% end %>
+                        <%= link_to new_building_contact_path(building), 
+                            class: "btn btn-outline-success btn-sm",
+                            title: "Adicionar Contato" do %>
+                          <i class="fas fa-plus"></i>
+                        <% end %>
+                      </div>
+                    </td>
+
+
+
                   </tr>
                 <% end %>
               </tbody>

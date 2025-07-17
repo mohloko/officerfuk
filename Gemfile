@@ -39,6 +39,7 @@ gem "kaminari"
 gem "jquery-rails"
 gem "bootstrap"
 gem "sassc-rails"
+gem "rails-i18n"
 
 ###
 # Use Redis adapter to run Action Cable in production

@@ -16,7 +16,7 @@
             </p>
             
             <button type="button" 
-                    class="btn btn-primary w-100"
+                    class=" btn <%= gate.kind == 'door' ? 'btn-primary' : 'btn-warning' %> w-100"
                     data-gate-id="<%= gate.id %>"
                     data-url="<%= activate_relay_gate_path(gate) %>"
                     onclick="activateRelay(this)">

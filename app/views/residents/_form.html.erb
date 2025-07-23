@@ -1,0 +1,491 @@
+<div class="form-container">
+  <%= form_with model: @resident, local: true, html: { 
+    class: "needs-validation", 
+    novalidate: true,
+    data: { turbo: false }
+  } do |form| %>
+    
+    <!-- Error Messages -->
+    <% if @resident.errors.any? %>
+      <div class="alert alert-danger alert-modern" role="alert">
+        <div class="d-flex align-items-start">
+          <i class="fas fa-exclamation-triangle me-3 mt-1"></i>
+          <div class="flex-grow-1">
+            <h6 class="alert-heading mb-2">
+              <%= pluralize(@resident.errors.count, "erro impediu", "erros impediram") %> 
+              que este morador fosse salvo:
+            </h6>
+            <ul class="mb-0">
+              <% @resident.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Dados Pessoais Section -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fas fa-user"></i>
+        Dados Pessoais
+      </div>
+      
+      <!-- Building Selection -->
+      <div class="form-group-modern">
+        <%= form.label :building_id, class: "form-label" do %>
+          <i class="fas fa-building text-primary me-1"></i>
+          Condomínio <span class="required">*</span>
+        <% end %>
+        <%= form.select :building_id,
+            options_from_collection_for_select(Building.all, :id, :name, form.object.building_id),
+            { prompt: "Selecione um condomínio" },
+            { class: "form-control", required: true } %>
+        <div class="form-text">Selecione o condomínio onde o morador reside</div>
+      </div>
+
+      <div class="row">
+        <!-- Apartment -->
+        <div class="col-md-4">
+          <div class="form-group-modern">
+            <%= form.label :apartment, class: "form-label" do %>
+              <i class="fas fa-door-open text-primary me-1"></i>
+              Apartamento <span class="required">*</span>
+            <% end %>
+            <%= form.text_field :apartment, 
+                class: "form-control", 
+                placeholder: "Ex: 101, 202A", 
+                required: true %>
+            <div class="form-text">Número ou código do apartamento</div>
+          </div>
+        </div>
+        
+        <!-- Name -->
+        <div class="col-md-8">
+          <div class="form-group-modern">
+            <%= form.label :name, class: "form-label" do %>
+              <i class="fas fa-signature text-primary me-1"></i>
+              Nome Completo <span class="required">*</span>
+            <% end %>
+            <%= form.text_field :name, 
+                class: "form-control", 
+                placeholder: "Digite o nome completo", 
+                required: true %>
+            <div class="form-text">Nome completo do morador</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Email -->
+        <div class="col-lg-4">
+          <div class="form-group-modern">
+            <%= form.label :email, class: "form-label" do %>
+              <i class="fas fa-envelope text-primary me-1"></i>
+              Email
+            <% end %>
+            <%= form.email_field :email, 
+                class: "form-control", 
+                placeholder: "exemplo@email.com" %>
+            <div class="form-text">Email para contato</div>
+          </div>
+        </div>
+        
+        <!-- RG -->
+        <div class="col-lg-4">
+          <div class="form-group-modern">
+            <%= form.label :rg, class: "form-label" do %>
+              <i class="fas fa-id-card text-primary me-1"></i>
+              RG
+            <% end %>
+            <%= form.text_field :rg, 
+                class: "form-control", 
+                placeholder: "00.000.000-0",
+                data: { mask: "00.000.000-0" } %>
+            <div class="form-text">Registro Geral</div>
+          </div>
+        </div>
+        
+        <!-- CPF -->
+        <div class="col-lg-4">
+          <div class="form-group-modern">
+            <%= form.label :cpf, class: "form-label" do %>
+              <i class="fas fa-fingerprint text-primary me-1"></i>
+              CPF
+            <% end %>
+            <%= form.text_field :cpf, 
+                class: "form-control", 
+                placeholder: "000.000.000-00",
+                data: { mask: "000.000.000-00" } %>
+            <div class="form-text">Cadastro de Pessoa Física</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Type -->
+        <div class="col-md-6">
+          <div class="form-group-modern">
+            <%= form.label :tipo, class: "form-label" do %>
+              <i class="fas fa-tag text-primary me-1"></i>
+              Tipo de Morador
+            <% end %>
+            <%= form.select :tipo, 
+                options_for_select([
+                  ['Proprietário', 'proprietario'], 
+                  ['Inquilino', 'inquilino'], 
+                  ['Responsável', 'responsavel'],
+                  ['Dependente', 'dependente']
+                ], form.object.tipo), 
+                { prompt: "Selecione o tipo" },
+                { class: "form-control" } %>
+            <div class="form-text">Relação do morador com o imóvel</div>
+          </div>
+        </div>
+        
+        <!-- Birth Date -->
+        <div class="col-md-6">
+          <div class="form-group-modern">
+            <%= form.label :birthdate, class: "form-label" do %>
+              <i class="fas fa-birthday-cake text-primary me-1"></i>
+              Data de Nascimento
+            <% end %>
+            <%= form.date_field :birthdate, 
+                class: "form-control", 
+                max: Date.current.to_s %>
+            <div class="form-text">Data de nascimento do morador</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contatos Section -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fas fa-phone"></i>
+        Informações de Contato
+      </div>
+      
+      <div class="row">
+        <!-- Work Phone -->
+        <div class="col-lg-4">
+          <div class="form-group-modern">
+            <%= form.label :workphone, class: "form-label" do %>
+              <i class="fas fa-briefcase text-primary me-1"></i>
+              Telefone Comercial
+            <% end %>
+            <%= form.telephone_field :workphone, 
+                class: "form-control", 
+                placeholder: "(11) 3000-0000",
+                data: { mask: "(00) 0000-0000" } %>
+            <div class="form-text">Telefone do trabalho</div>
+          </div>
+        </div>
+        
+        <!-- Home Phone -->
+        <div class="col-lg-4">
+          <div class="form-group-modern">
+            <%= form.label :homephone, class: "form-label" do %>
+              <i class="fas fa-home text-primary me-1"></i>
+              Telefone Residencial
+            <% end %>
+            <%= form.telephone_field :homephone, 
+                class: "form-control", 
+                placeholder: "(11) 3000-0000",
+                data: { mask: "(00) 0000-0000" } %>
+            <div class="form-text">Telefone fixo da residência</div>
+          </div>
+        </div>
+        
+        <!-- Mobile -->
+        <div class="col-lg-4">
+          <div class="form-group-modern">
+            <%= form.label :mobile, class: "form-label" do %>
+              <i class="fas fa-mobile-alt text-primary me-1"></i>
+              Celular <span class="required">*</span>
+            <% end %>
+            <%= form.telephone_field :mobile, 
+                class: "form-control", 
+                placeholder: "(11) 90000-0000",
+                data: { mask: "(00) 00000-0000" },
+                required: true %>
+            <div class="form-text">Número do celular principal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Veículos Section -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fas fa-car"></i>
+        Veículos
+      </div>
+      
+      <div id="vehicles-container">
+        <%= form.fields_for :cars do |car_form| %>
+          <div class="vehicle-form-group border rounded p-3 mb-3 bg-light position-relative">
+            <!-- Remove button -->
+            <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2 remove-vehicle">
+              <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="row">
+              <div class="col-lg-3 col-md-6">
+                <div class="form-group-modern">
+                  <%= car_form.label :brand, class: "form-label" do %>
+                    <i class="fas fa-industry text-success me-1"></i>
+                    Marca
+                  <% end %>
+                  <%= car_form.text_field :brand, 
+                      class: "form-control", 
+                      placeholder: "Ex: Honda, Toyota" %>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-md-6">
+                <div class="form-group-modern">
+                  <%= car_form.label :model, class: "form-label" do %>
+                    <i class="fas fa-car-side text-success me-1"></i>
+                    Modelo
+                  <% end %>
+                  <%= car_form.text_field :model, 
+                      class: "form-control", 
+                      placeholder: "Ex: Civic, Corolla" %>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-md-6">
+                <div class="form-group-modern">
+                  <%= car_form.label :color, class: "form-label" do %>
+                    <i class="fas fa-palette text-success me-1"></i>
+                    Cor
+                  <% end %>
+                  <%= car_form.text_field :color, 
+                      class: "form-control", 
+                      placeholder: "Ex: Branco, Preto" %>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-md-6">
+                <div class="form-group-modern">
+                  <%= car_form.label :plate, class: "form-label" do %>
+                    <i class="fas fa-hashtag text-success me-1"></i>
+                    Placa
+                  <% end %>
+                  <%= car_form.text_field :plate, 
+                      class: "form-control", 
+                      placeholder: "ABC-1234",
+                      data: { mask: "AAA-0000" } %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Add Vehicle Button -->
+      <div class="text-center">
+        <button type="button" class="btn btn-outline-success btn-modern" id="add-vehicle-btn">
+          <i class="fas fa-plus me-2"></i>
+          Adicionar Veículo
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-section">
+      <div class="d-flex gap-3 justify-content-end">
+        <%= link_to (@resident.persisted? ? resident_path(@resident) : residents_path), 
+            class: "btn btn-outline-secondary btn-modern" do %>
+          <i class="fas fa-times me-2"></i>
+          Cancelar
+        <% end %>
+        
+        <%= form.submit (@resident.persisted? ? "Atualizar Morador" : "Cadastrar Morador"), 
+            class: "btn btn-primary-modern btn-modern",
+            data: { 
+              confirm: (@resident.persisted? ? "Confirma as alterações?" : "Confirma o cadastro?"),
+              disable_with: "<span class='loading-spinner me-2'></span>Salvando..."
+            } %>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<!-- Custom JavaScript -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.querySelector('.needs-validation');
+    
+    form.addEventListener('submit', function(event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        // Scroll to first invalid field
+        const firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstInvalid.focus();
+        }
+      }
+      form.classList.add('was-validated');
+    });
+    
+    // Add vehicle functionality
+    let vehicleCount = document.querySelectorAll('.vehicle-form-group').length;
+    
+    document.getElementById('add-vehicle-btn').addEventListener('click', function() {
+      const container = document.getElementById('vehicles-container');
+      const newVehicleHtml = `
+        <div class="vehicle-form-group border rounded p-3 mb-3 bg-light position-relative">
+          <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2 remove-vehicle">
+            <i class="fas fa-times"></i>
+          </button>
+          
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div class="form-group-modern">
+                <label class="form-label">
+                  <i class="fas fa-industry text-success me-1"></i>
+                  Marca
+                </label>
+                <input type="text" name="resident[cars_attributes][${vehicleCount}][brand]" 
+                       class="form-control" placeholder="Ex: Honda, Toyota">
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="form-group-modern">
+                <label class="form-label">
+                  <i class="fas fa-car-side text-success me-1"></i>
+                  Modelo
+                </label>
+                <input type="text" name="resident[cars_attributes][${vehicleCount}][model]" 
+                       class="form-control" placeholder="Ex: Civic, Corolla">
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="form-group-modern">
+                <label class="form-label">
+                  <i class="fas fa-palette text-success me-1"></i>
+                  Cor
+                </label>
+                <input type="text" name="resident[cars_attributes][${vehicleCount}][color]" 
+                       class="form-control" placeholder="Ex: Branco, Preto">
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="form-group-modern">
+                <label class="form-label">
+                  <i class="fas fa-hashtag text-success me-1"></i>
+                  Placa
+                </label>
+                <input type="text" name="resident[cars_attributes][${vehicleCount}][plate]" 
+                       class="form-control" placeholder="ABC-1234" data-mask="AAA-0000">
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      container.insertAdjacentHTML('beforeend', newVehicleHtml);
+      vehicleCount++;
+      
+      // Apply masks to new inputs
+      applyMasks();
+      
+      // Animate new vehicle form
+      const newVehicle = container.lastElementChild;
+      newVehicle.style.opacity = '0';
+      newVehicle.style.transform = 'translateY(20px)';
+      
+      setTimeout(() => {
+        newVehicle.style.transition = 'all 0.5s ease';
+        newVehicle.style.opacity = '1';
+        newVehicle.style.transform = 'translateY(0)';
+      }, 100);
+    });
+    
+    // Remove vehicle functionality
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.remove-vehicle')) {
+        const vehicleForm = e.target.closest('.vehicle-form-group');
+        
+        // Animate removal
+        vehicleForm.style.transition = 'all 0.3s ease';
+        vehicleForm.style.opacity = '0';
+        vehicleForm.style.transform = 'translateX(-100%)';
+        
+        setTimeout(() => {
+          vehicleForm.remove();
+        }, 300);
+      }
+    });
+    
+    // Input masks
+    function applyMasks() {
+      // CPF mask
+      document.querySelectorAll('[data-mask="000.000.000-00"]').forEach(input => {
+        input.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\D/g, '');
+          value = value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+          e.target.value = value;
+        });
+      });
+      
+      // RG mask
+      document.querySelectorAll('[data-mask="00.000.000-0"]').forEach(input => {
+        input.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\D/g, '');
+          value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{1})/, '$1.$2.$3-$4');
+          e.target.value = value;
+        });
+      });
+      
+      // Phone masks
+      document.querySelectorAll('[data-mask="(00) 0000-0000"]').forEach(input => {
+        input.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\D/g, '');
+          value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+          e.target.value = value;
+        });
+      });
+      
+      document.querySelectorAll('[data-mask="(00) 00000-0000"]').forEach(input => {
+        input.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\D/g, '');
+          value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+          e.target.value = value;
+        });
+      });
+      
+      // Plate mask
+      document.querySelectorAll('[data-mask="AAA-0000"]').forEach(input => {
+        input.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          value = value.replace(/([A-Z]{3})(\d{4})/, '$1-$2');
+          e.target.value = value;
+        });
+      });
+    }
+    
+    // Initialize masks
+    applyMasks();
+    
+    // Animate form sections
+    const sections = document.querySelectorAll('.form-section');
+    sections.forEach((section, index) => {
+      section.style.opacity = '0';
+      section.style.transform = 'translateY(30px)';
+      
+      setTimeout(() => {
+        section.style.transition = 'all 0.6s ease';
+        section.style.opacity = '1';
+        section.style.transform = 'translateY(0)';
+      }, index * 200);
+    });
+  });
+</script>

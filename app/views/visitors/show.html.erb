@@ -1,0 +1,419 @@
+<!-- app/views/visitors/show.html.erb -->
+<% content_for :title, "Detalhes do Visitante" %>
+
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      
+      <!-- Header Section -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-1">
+            <i class="fas fa-user text-primary me-2"></i>
+            <%= @visitor.nome %>
+          </h1>
+          <p class="text-muted mb-0">
+            <i class="fas fa-building me-1"></i>
+            <%= @visitor.building.name %> - 
+            <i class="fas fa-door-open me-1"></i>
+            Apartamento <%= @visitor.apartamento %>
+          </p>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="btn-group" role="group">
+          <%= link_to edit_visitor_path(@visitor), class: "btn btn-primary btn-sm" do %>
+            <i class="fas fa-edit me-1"></i> Editar
+          <% end %>
+          <%= link_to building_visitors_path(@visitor.building), class: "btn btn-outline-secondary btn-sm" do %>
+            <i class="fas fa-arrow-left me-1"></i> Voltar
+          <% end %>
+          <%= link_to visitor_path(@visitor), method: :delete,
+              confirm: "Tem certeza que deseja excluir este visitante?",
+              class: "btn btn-outline-danger btn-sm" do %>
+            <i class="fas fa-trash-alt me-1"></i> Excluir
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Photo and Basic Info Card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row">
+            <!-- Photo Column -->
+            <div class="col-md-3 text-center">
+              <% if @visitor.foto.attached? %>
+                <%= image_tag @visitor.foto, 
+                    class: "img-fluid rounded-circle shadow-sm mb-3", 
+                    style: "width: 150px; height: 150px; object-fit: cover;" %>
+              <% else %>
+                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm mb-3" 
+                     style="width: 150px; height: 150px;">
+                  <i class="fas fa-user fa-4x text-white"></i>
+                </div>
+              <% end %>
+              
+              <!-- Type Badge -->
+              <div class="mb-2">
+                <% case @visitor.tipo %>
+                <% when 'visitante' %>
+                  <span class="badge bg-primary fs-6">
+                    <i class="fas fa-user-friends me-1"></i>
+                    Visitante
+                  </span>
+                <% when 'prestador_servico' %>
+                  <span class="badge bg-success fs-6">
+                    <i class="fas fa-tools me-1"></i>
+                    Prestador de Serviço
+                  </span>
+                <% when 'entregador' %>
+                  <span class="badge bg-warning text-dark fs-6">
+                    <i class="fas fa-truck me-1"></i>
+                    Entregador
+                  </span>
+                <% when 'funcionario' %>
+                  <span class="badge bg-info fs-6">
+                    <i class="fas fa-briefcase me-1"></i>
+                    Funcionário
+                  </span>
+                <% else %>
+                  <span class="badge bg-secondary fs-6">
+                    <i class="fas fa-tag me-1"></i>
+                    <%= @visitor.tipo&.titleize %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            
+            <!-- Info Column -->
+            <div class="col-md-9">
+              <div class="row">
+                <!-- Basic Info -->
+                <div class="col-lg-6 mb-4">
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-building text-primary me-2"></i>
+                      Edifício
+                    </label>
+                    <div class="info-value">
+                      <%= @visitor.building.name %>
+                    </div>
+                  </div>
+                  
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-door-open text-primary me-2"></i>
+                      Apartamento
+                    </label>
+                    <div class="info-value">
+                      <span class="badge bg-info text-white fs-6">
+                        <%= @visitor.apartamento %>
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-signature text-primary me-2"></i>
+                      Nome Completo
+                    </label>
+                    <div class="info-value">
+                      <%= @visitor.nome %>
+                    </div>
+                  </div>
+                  
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-birthday-cake text-primary me-2"></i>
+                      Data de Nascimento
+                    </label>
+                    <div class="info-value">
+                      <% if @visitor.nascimento.present? %>
+                        <%= l(@visitor.nascimento, format: :long) %>
+                        <small class="text-muted">
+                          (<%= pluralize(calculate_age(@visitor.nascimento), 'ano') %>)
+                        </small>
+                      <% else %>
+                        <span class="text-muted">Não informado</span>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Contact & Documents -->
+                <div class="col-lg-6 mb-4">
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-envelope text-primary me-2"></i>
+                      Email
+                    </label>
+                    <div class="info-value">
+                      <% if @visitor.email.present? %>
+                        <a href="mailto:<%= @visitor.email %>" class="text-decoration-none">
+                          <%= @visitor.email %>
+                        </a>
+                      <% else %>
+                        <span class="text-muted">Não informado</span>
+                      <% end %>
+                    </div>
+                  </div>
+                  
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-id-card text-primary me-2"></i>
+                      RG
+                    </label>
+                    <div class="info-value">
+                      <%= @visitor.rg.present? ? format_rg(@visitor.rg) : content_tag(:span, "Não informado", class: "text-muted") %>
+                    </div>
+                  </div>
+                  
+                  <div class="info-group">
+                    <label class="info-label">
+                      <i class="fas fa-fingerprint text-primary me-2"></i>
+                      CPF
+                    </label>
+                    <div class="info-value">
+                      <%= @visitor.cpf.present? ? format_cpf(@visitor.cpf) : content_tag(:span, "Não informado", class: "text-muted") %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information Card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-phone me-2"></i>
+            Informações de Contato
+          </h5>
+        </div>
+        
+        <div class="card-body">
+          <div class="row">
+            <div class="col-lg-6 mb-3">
+              <div class="contact-item">
+                <div class="contact-icon">
+                  <i class="fas fa-phone text-primary"></i>
+                </div>
+                <div class="contact-info">
+                  <small class="contact-label">Telefone Principal</small>
+                  <div class="contact-value">
+                    <% if @visitor.telefone1.present? %>
+                      <a href="tel:<%= @visitor.telefone1 %>" class="text-decoration-none">
+                        <%= @visitor.telefone1 %>
+                      </a>
+                    <% else %>
+                      <span class="text-muted">Não informado</span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-lg-6 mb-3">
+              <div class="contact-item">
+                <div class="contact-icon">
+                  <i class="fas fa-mobile-alt text-success"></i>
+                </div>
+                <div class="contact-info">
+                  <small class="contact-label">Telefone Secundário</small>
+                  <div class="contact-value">
+                    <% if @visitor.telefone2.present? %>
+                      <a href="tel:<%= @visitor.telefone2 %>" class="text-decoration-none">
+                        <%= @visitor.telefone2 %>
+                      </a>
+                    <% else %>
+                      <span class="text-muted">Não informado</span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Card -->
+      <% if @visitor.documentos.attached? %>
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-file-alt me-2"></i>
+              Documentos Anexados
+              <span class="badge bg-light text-dark ms-2"><%= @visitor.documentos.count %></span>
+            </h5>
+          </div>
+          
+          <div class="card-body">
+            <div class="row">
+              <% @visitor.documentos.each_with_index do |documento, index| %>
+                <div class="col-lg-6 mb-3">
+                  <div class="document-card border rounded p-3 bg-light h-100">
+                    <div class="d-flex align-items-center mb-2">
+                      <% case documento.content_type %>
+                      <% when /pdf/ %>
+                        <i class="fas fa-file-pdf text-danger fa-2x me-3"></i>
+                      <% when /word|document/ %>
+                        <i class="fas fa-file-word text-primary fa-2x me-3"></i>
+                      <% when /image/ %>
+                        <i class="fas fa-file-image text-success fa-2x me-3"></i>
+                      <% else %>
+                        <i class="fas fa-file text-secondary fa-2x me-3"></i>
+                      <% end %>
+                      <div class="flex-grow-1">
+                        <h6 class="mb-1"><%= documento.filename %></h6>
+                        <small class="text-muted">
+                          <%= number_to_human_size(documento.byte_size) %> • 
+                          <%= documento.content_type %>
+                        </small>
+                      </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                      <%= link_to rails_blob_path(documento, disposition: "attachment"), 
+                          class: "btn btn-sm btn-outline-primary flex-fill" do %>
+                        <i class="fas fa-download me-1"></i>
+                        Download
+                      <% end %>
+                      <% if documento.content_type.start_with?('image/') %>
+                        <%= link_to rails_blob_path(documento), 
+                            class: "btn btn-sm btn-outline-secondary",
+                            target: "_blank" do %>
+                          <i class="fas fa-eye me-1"></i>
+                          Ver
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Metadata Card -->
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="row text-center text-muted">
+            <div class="col-md-6">
+              <small>
+                <i class="fas fa-plus-circle me-1"></i>
+                Cadastrado em: <%= l(@visitor.created_at, format: :short) if @visitor.created_at %>
+              </small>
+            </div>
+            <div class="col-md-6">
+              <small>
+                <i class="fas fa-edit me-1"></i>
+                Última atualização: <%= l(@visitor.updated_at, format: :short) if @visitor.updated_at %>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+  .card {
+    border: none;
+    border-radius: 10px;
+  }
+  
+  .card-header {
+    border-radius: 10px 10px 0 0 !important;
+    border-bottom: none;
+  }
+  
+  .info-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .info-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+    display: block;
+    font-size: 0.9rem;
+  }
+  
+  .info-value {
+    font-size: 1rem;
+    color: #212529;
+    padding-left: 1.5rem;
+  }
+  
+  .contact-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.02);
+    height: 100%;
+  }
+  
+  .contact-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.8);
+    margin-right: 0.75rem;
+  }
+  
+  .contact-icon i {
+    font-size: 1.1rem;
+  }
+  
+  .contact-label {
+    color: #6c757d;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .contact-value {
+    font-weight: 500;
+    color: #212529;
+  }
+  
+  .document-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .document-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  
+  .btn {
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  
+  .badge {
+    font-size: 0.8rem;
+  }
+</style>
+
+<%# Helper methods - Add these to your VisitorsHelper %>
+<%# 
+def calculate_age(birth_date)
+  return 0 unless birth_date
+  
+  now = Date.current
+  age = now.year - birth_date.year
+  age -= 1 if now < birth_date + age.years
+  age
+end
+%>

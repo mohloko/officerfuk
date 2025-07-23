@@ -32,6 +32,7 @@ get "buildings/:building_id/gates/mail", to: "gates#mail", as: "building_gates_m
     resources :contacts, shallow: true
     resources :orders, shallow: true
     resources :gates, shallow: true
+    resources :visitors, shallow: true 
 
   get 'mailbox', to: 'buildings#mailbox', as: 'mailbox'
 

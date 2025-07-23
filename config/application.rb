@@ -20,5 +20,10 @@ module Officerseg
     # config.eager_load_paths << Rails.root.join("extras")
 
     config.i18n.default_locale = :'pt-BR'
+
+  # Configurar tipos de arquivo permitidos
+  config.active_storage.variant_processor = :mini_magick
+  config.active_storage.web_image_content_types = %w[image/png image/jpeg image/jpg image/gif]
+
   end
 end

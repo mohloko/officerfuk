@@ -1,0 +1,72 @@
+<!-- app/views/visitors/_form.html.erb -->
+<%= form_with model: [@building, @visitor], local: true, html: { multipart: true, class: "needs-validation", novalidate: true } do |form| %>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :nome, "Nome Completo *", class: "form-label" %>
+      <%= form.text_field :nome, class: "form-control", required: true %>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+      <%= form.label :apartamento, "Apartamento *", class: "form-label" %>
+      <%= form.text_field :apartamento, class: "form-control", required: true %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :telefone1, "Telefone Principal", class: "form-label" %>
+      <%= form.text_field :telefone1, class: "form-control" %>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+      <%= form.label :telefone2, "Telefone Secundário", class: "form-label" %>
+      <%= form.text_field :telefone2, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <%= form.label :email, "Email", class: "form-label" %>
+      <%= form.email_field :email, class: "form-control" %>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+      <%= form.label :rg, "RG", class: "form-label" %>
+      <%= form.text_field :rg, class: "form-control" %>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+      <%= form.label :cpf, "CPF", class: "form-label" %>
+      <%= form.text_field :cpf, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :tipo, "Tipo *", class: "form-label" %>
+      <%= form.select :tipo, tipo_visitor_options, { prompt: "Selecione o tipo" }, { class: "form-select", required: true } %>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+      <%= form.label :nascimento, "Data de Nascimento", class: "form-label" %>
+      <%= form.date_field :nascimento, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :foto, "Foto", class: "form-label" %>
+      <%= form.file_field :foto, class: "form-control", accept: "image/*" %>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+      <%= form.label :documentos, "Documentos", class: "form-label" %>
+      <%= form.file_field :documentos, class: "form-control", multiple: true, accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx" %>
+    </div>
+  </div>
+
+  <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+    <%= link_to "Cancelar", building_visitors_path(@building), class: "btn btn-outline-secondary me-md-2" %>
+    <%= form.submit(@visitor.new_record? ? "Cadastrar Visitante" : "Atualizar Visitante", class: "btn btn-primary") %>
+  </div>
+<% end %>

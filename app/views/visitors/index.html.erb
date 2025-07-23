@@ -1,0 +1,459 @@
+<!-- app/views/visitors/index.html.erb -->
+<div class="container-fluid py-4">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1">
+            <i class="fas fa-users me-2"></i>Visitantes - <%= @building.name %>
+          </h2>
+          <p class="text-muted mb-0">
+            <i class="fas fa-info-circle me-1"></i>
+            Gerencie os visitantes cadastrados neste prédio
+          </p>
+        </div>
+        <%= link_to new_building_visitor_path(@building), class: 'btn btn-primary' do %>
+          <i class="fas fa-user-plus me-2"></i>
+          Novo Visitante
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800"><%= @visitors.total_count %></div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-users fa-2x text-primary"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Com Foto</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= @building.visitors.joins(:foto_attachment).count %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-camera fa-2x text-success"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Prestadores</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= @building.visitors.where(tipo: 'prestador_servico').count %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-tools fa-2x text-info"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Visitantes</div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                <%= @building.visitors.where(tipo: 'visitante').count %>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-user-friends fa-2x text-warning"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="fas fa-search"></i>
+        </span>
+        <input 
+          id="searchInput" 
+          type="text" 
+          class="form-control" 
+          placeholder="Buscar por nome, CPF, apartamento..." 
+          onkeyup="applyFilters()"
+        >
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select id="tipoFilter" class="form-select" onchange="applyFilters()">
+        <option value="">Todos os Tipos</option>
+        <option value="visitante">Visitante</option>
+        <option value="prestador_servico">Prestador de Serviço</option>
+        <option value="entregador">Entregador</option>
+        <option value="funcionario">Funcionário</option>
+        <option value="outro">Outro</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select id="apartamentoFilter" class="form-select" onchange="applyFilters()">
+        <option value="">Todos os Apartamentos</option>
+        <% @building.visitors.distinct.pluck(:apartamento).compact.sort.each do |apt| %>
+          <option value="<%= apt %>"><%= apt %></option>
+        <% end %>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <div class="d-flex justify-content-end align-items-center">
+        <button id="clearFilters" class="btn btn-outline-secondary btn-sm d-none" onclick="clearAllFilters()">
+          <i class="fas fa-times"></i> Limpar
+        </button>
+        <small class="text-muted ms-2">
+          <span id="visibleCount"><%= @visitors.count %></span> de <span class="badge bg-secondary"><%= @visitors.total_count %></span>
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visitors Table -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table id="visitorsTable" class="table table-hover table-striped mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th><i class="fas fa-camera me-1"></i> Foto</th>
+                  <th><i class="fas fa-user me-1"></i> Nome</th>
+                  <th><i class="fas fa-door-closed me-1"></i> Apto.</th>
+                  <th><i class="fas fa-tag me-1"></i> Tipo</th>
+                  <th><i class="fas fa-phone me-1"></i> Contatos</th>
+                  <th><i class="fas fa-id-card me-1"></i> Documentos</th>
+                  <th><i class="fas fa-paperclip me-1"></i> Anexos</th>
+                  <th class="text-center" width="180">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if @visitors.any? %>
+                  <% @visitors.each do |visitor| %>
+                    <tr>
+                      <td class="text-center">
+                        <% if visitor.foto.attached? %>
+                          <%= image_tag visitor.foto, class: "rounded-circle", style: "width: 40px; height: 40px; object-fit: cover;" %>
+                        <% else %>
+                          <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="fas fa-user text-white"></i>
+                          </div>
+                        <% end %>
+                      </td>
+                      <td>
+                        <div>
+                          <strong><%= visitor.nome %></strong>
+                          <% if visitor.email.present? %>
+                            <br><small class="text-muted"><%= visitor.email %></small>
+                          <% end %>
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <span class="badge bg-info fs-6"><%= visitor.apartamento %></span>
+                      </td>
+                      <td>
+                        <% case visitor.tipo %>
+                        <% when 'visitante' %>
+                          <span class="badge bg-primary">Visitante</span>
+                        <% when 'prestador_servico' %>
+                          <span class="badge bg-success">Prestador</span>
+                        <% when 'entregador' %>
+                          <span class="badge bg-warning text-dark">Entregador</span>
+                        <% when 'funcionario' %>
+                          <span class="badge bg-info">Funcionário</span>
+                        <% else %>
+                          <span class="badge bg-secondary"><%= visitor.tipo&.titleize %></span>
+                        <% end %>
+                      </td>
+                      <td>
+                        <div class="small">
+                          <% if visitor.telefone1.present? %>
+                            <div class="mb-1">
+                              <i class="fas fa-phone text-primary me-1"></i>
+                              <span class="font-monospace"><%= visitor.telefone1 %></span>
+                            </div>
+                          <% end %>
+                          <% if visitor.telefone2.present? %>
+                            <div class="mb-1">
+                              <i class="fas fa-mobile-alt text-success me-1"></i>
+                              <span class="font-monospace"><%= visitor.telefone2 %></span>
+                            </div>
+                          <% end %>
+                          <% if visitor.telefone1.blank? && visitor.telefone2.blank? %>
+                            <span class="text-muted">Sem contatos</span>
+                          <% end %>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="small">
+                          <% if visitor.cpf.present? %>
+                            <div><strong>CPF:</strong> <%= format_cpf(visitor.cpf) %></div>
+                          <% end %>
+                          <% if visitor.rg.present? %>
+                            <div><strong>RG:</strong> <%= format_rg(visitor.rg) %></div>
+                          <% end %>
+                          <% if visitor.cpf.blank? && visitor.rg.blank? %>
+                            <span class="text-muted">Não informado</span>
+                          <% end %>
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <div class="d-flex align-items-center justify-content-center">
+                          <% if visitor.foto.attached? %>
+                            <i class="fas fa-camera text-success me-1" title="Com foto"></i>
+                          <% end %>
+                          <% if visitor.documentos.attached? %>
+                            <span class="badge bg-primary">
+                              <%= visitor.documentos.count %>
+                            </span>
+                          <% else %>
+                            <span class="text-muted">-</span>
+                          <% end %>
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <div class="btn-group" role="group">
+                          <%= link_to visitor_path(visitor), class: 'btn btn-outline-primary btn-sm', title: 'Ver detalhes' do %>
+                            <i class="fas fa-eye"></i>
+                          <% end %>
+                          <%= link_to edit_visitor_path(visitor), class: 'btn btn-outline-warning btn-sm', title: 'Editar' do %>
+                            <i class="fas fa-edit"></i>
+                          <% end %>
+                          <%= button_to visitor_path(visitor),
+                              method: :delete, 
+                              onclick: "return confirm('Tem certeza que deseja excluir?')",
+                              class: "btn btn-sm btn-outline-danger",
+                              title: 'Excluir' do %>
+                            <i class="fas fa-trash"></i>
+                          <% end %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% end %>
+                <% else %>
+                  <tr>
+                    <td colspan="8" class="text-center py-5">
+                      <div class="text-muted">
+                        <i class="fas fa-users fa-3x mb-3"></i>
+                        <h5>Nenhum visitante cadastrado</h5>
+                        <p>Clique em "Novo Visitante" para adicionar o primeiro registro.</p>
+                      </div>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <% if @visitors.respond_to?(:current_page) %>
+    <div class="d-flex justify-content-center mt-4">
+      <%= paginate @visitors %>
+    </div>
+  <% end %>
+</div>
+
+<!-- Custom CSS -->
+<style>
+  .border-left-primary {
+    border-left: 4px solid #007bff !important;
+  }
+  .border-left-success {
+    border-left: 4px solid #28a745 !important;
+  }
+  .border-left-info {
+    border-left: 4px solid #17a2b8 !important;
+  }
+  .border-left-warning {
+    border-left: 4px solid #ffc107 !important;
+  }
+</style>
+
+<!-- JavaScript for filters -->
+<script>
+function applyFilters() {
+    const searchInput = document.getElementById("searchInput");
+    const tipoFilter = document.getElementById("tipoFilter");
+    const apartamentoFilter = document.getElementById("apartamentoFilter");
+    const table = document.getElementById("visitorsTable");
+    const rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+    
+    const searchFilter = searchInput.value.toUpperCase();
+    const tipoFilterValue = tipoFilter.value.toUpperCase();
+    const apartamentoFilterValue = apartamentoFilter.value.toUpperCase();
+    
+    let visibleCount = 0;
+    
+    for (let i = 0; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName("td");
+        let showRow = true;
+        
+        // Skip empty state row
+        if (cells.length === 1 && cells[0].getAttribute('colspan')) {
+            continue;
+        }
+        
+        // Apply search filter (nome, apartamento, documentos)
+        if (searchFilter && showRow) {
+            let searchFound = false;
+            // Search in name (index 1), apartment (index 2), documents (index 5)
+            const searchIndices = [1, 2, 5];
+            for (let j of searchIndices) {
+                if (cells[j] && cells[j].textContent.toUpperCase().indexOf(searchFilter) > -1) {
+                    searchFound = true;
+                    break;
+                }
+            }
+            if (!searchFound) {
+                showRow = false;
+            }
+        }
+        
+        // Apply tipo filter (tipo column is index 3)
+        if (tipoFilterValue && showRow) {
+            const tipoCell = cells[3];
+            if (tipoCell && tipoCell.textContent.toUpperCase().indexOf(tipoFilterValue) === -1) {
+                showRow = false;
+            }
+        }
+        
+        // Apply apartamento filter (apartamento column is index 2)
+        if (apartamentoFilterValue && showRow) {
+            const apartamentoCell = cells[2];
+            if (apartamentoCell && apartamentoCell.textContent.toUpperCase().indexOf(apartamentoFilterValue) === -1) {
+                showRow = false;
+            }
+        }
+        
+        if (showRow) {
+            rows[i].style.display = "";
+            visibleCount++;
+        } else {
+            rows[i].style.display = "none";
+        }
+    }
+    
+    // Update visible count
+    updateVisibleCount(visibleCount);
+    
+    // Show/hide clear filters button
+    toggleClearFiltersButton();
+}
+
+function clearAllFilters() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("tipoFilter").value = "";
+    document.getElementById("apartamentoFilter").value = "";
+    applyFilters();
+}
+
+function updateVisibleCount(count) {
+    const visibleCountElement = document.getElementById("visibleCount");
+    if (visibleCountElement) {
+        visibleCountElement.textContent = count;
+        
+        // Add visual feedback for filtered results
+        if (count < <%= @visitors.total_count %>) {
+            visibleCountElement.className = "text-warning fw-bold";
+        } else {
+            visibleCountElement.className = "text-muted";
+        }
+    }
+}
+
+function toggleClearFiltersButton() {
+    const clearButton = document.getElementById("clearFilters");
+    const searchInput = document.getElementById("searchInput");
+    const tipoFilter = document.getElementById("tipoFilter");
+    const apartamentoFilter = document.getElementById("apartamentoFilter");
+    
+    if (searchInput.value || tipoFilter.value || apartamentoFilter.value) {
+        clearButton.classList.remove("d-none");
+    } else {
+        clearButton.classList.add("d-none");
+    }
+}
+
+// Enhanced UX and keyboard shortcuts
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const tipoFilter = document.getElementById('tipoFilter');
+    const apartamentoFilter = document.getElementById('apartamentoFilter');
+    
+    // Initialize filters
+    toggleClearFiltersButton();
+    
+    // Clear search functionality
+    searchInput.addEventListener('input', function() {
+        if (this.value === '') {
+            applyFilters();
+        }
+    });
+    
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+F to focus search
+        if (e.ctrlKey && e.key === 'f') {
+            e.preventDefault();
+            searchInput.focus();
+        }
+        
+        // Escape to clear filters
+        if (e.key === 'Escape') {
+            clearAllFilters();
+        }
+    });
+    
+    // Add visual feedback for active filters
+    [searchInput, tipoFilter, apartamentoFilter].forEach(element => {
+        element.addEventListener('focus', function() {
+            if (this.type === 'text') {
+                this.parentElement.classList.add('border-primary');
+            } else {
+                this.classList.add('border-primary');
+            }
+        });
+        
+        element.addEventListener('blur', function() {
+            if (this.type === 'text') {
+                this.parentElement.classList.remove('border-primary');
+            } else {
+                this.classList.remove('border-primary');
+            }
+        });
+    });
+});
+</script>

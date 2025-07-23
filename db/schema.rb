@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_07_07_113934) do
+ActiveRecord::Schema[7.0].define(version: 2025_07_23_191851) do
   create_table "active_storage_attachments", charset: "utf8mb4", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -151,7 +151,27 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_07_113934) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "visitors", charset: "utf8mb4", force: :cascade do |t|
+    t.string "nome"
+    t.string "apartamento"
+    t.string "telefone1"
+    t.string "telefone2"
+    t.string "email"
+    t.string "rg"
+    t.string "cpf"
+    t.string "tipo"
+    t.date "nascimento"
+    t.bigint "building_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id", "apartamento"], name: "index_visitors_on_building_id_and_apartamento"
+    t.index ["building_id"], name: "index_visitors_on_building_id"
+    t.index ["cpf"], name: "index_visitors_on_cpf"
+    t.index ["rg"], name: "index_visitors_on_rg"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cars", "residents"
+  add_foreign_key "visitors", "buildings"
 end

@@ -1,0 +1,470 @@
+<!-- app/views/visitors/new.html.erb -->
+<% content_for :title, "Cadastrar Visitante" %>
+
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      
+      <!-- Header Section -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-1">
+            <i class="fas fa-user-plus text-primary me-2"></i>
+            Cadastrar Visitante
+          </h1>
+          <p class="text-muted mb-0">
+            <i class="fas fa-building me-1"></i>
+            <%= @building.name %>
+          </p>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="btn-group" role="group">
+          <%= link_to building_visitors_path(@building), class: "btn btn-outline-secondary btn-sm" do %>
+            <i class="fas fa-arrow-left me-1"></i> Voltar
+          <% end %>
+        </div>
+      </div>
+
+      <%= form_with model: [@building, @visitor], local: true, html: { multipart: true, class: "needs-validation", novalidate: true } do |form| %>
+        
+        <!-- Error Messages -->
+        <% if @visitor.errors.any? %>
+          <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Por favor, corrija os seguintes erros:</strong>
+            <ul class="mb-0 mt-2">
+              <% @visitor.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% end %>
+
+        <!-- Personal Data Card -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-user me-2"></i>
+              Dados Pessoais
+            </h5>
+          </div>
+          
+          <div class="card-body">
+            <!-- Name and Apartment -->
+            <div class="row mb-3">
+              <div class="col-md-8">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-signature text-primary me-1"></i>
+                  Nome Completo <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :nome, 
+                  class: "form-control #{'is-invalid' if @visitor.errors[:nome].any?}", 
+                  placeholder: "Nome completo do visitante", 
+                  required: true 
+                %>
+                <% if @visitor.errors[:nome].any? %>
+                  <div class="invalid-feedback">
+                    <%= @visitor.errors[:nome].first %>
+                  </div>
+                <% else %>
+                  <div class="invalid-feedback">
+                    Por favor, informe o nome completo.
+                  </div>
+                <% end %>
+              </div>
+              
+              <div class="col-md-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-door-open text-primary me-1"></i>
+                  Apartamento <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :apartamento, 
+                  class: "form-control #{'is-invalid' if @visitor.errors[:apartamento].any?}", 
+                  placeholder: "Ex: 101, 202A", 
+                  required: true 
+                %>
+                <% if @visitor.errors[:apartamento].any? %>
+                  <div class="invalid-feedback">
+                    <%= @visitor.errors[:apartamento].first %>
+                  </div>
+                <% else %>
+                  <div class="invalid-feedback">
+                    Por favor, informe o apartamento.
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="row mb-3">
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-phone text-primary me-1"></i>
+                  Telefone Principal
+                </label>
+                <%= form.telephone_field :telefone1, 
+                  class: "form-control phone-mask", 
+                  placeholder: "(11) 99999-9999"
+                %>
+                <small class="form-text text-muted">Telefone de contato principal</small>
+              </div>
+              
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-mobile-alt text-primary me-1"></i>
+                  Telefone Secundário
+                </label>
+                <%= form.telephone_field :telefone2, 
+                  class: "form-control phone-mask", 
+                  placeholder: "(11) 99999-9999"
+                %>
+                <small class="form-text text-muted">Telefone alternativo (opcional)</small>
+              </div>
+              
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-envelope text-primary me-1"></i>
+                  Email
+                </label>
+                <%= form.email_field :email, 
+                  class: "form-control #{'is-invalid' if @visitor.errors[:email].any?}", 
+                  placeholder: "visitante@email.com"
+                %>
+                <% if @visitor.errors[:email].any? %>
+                  <div class="invalid-feedback">
+                    <%= @visitor.errors[:email].first %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Documents and Type -->
+            <div class="row mb-3">
+              <div class="col-lg-3">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-id-card text-primary me-1"></i>
+                  RG
+                </label>
+                <%= form.text_field :rg, 
+                  class: "form-control rg-mask #{'is-invalid' if @visitor.errors[:rg].any?}", 
+                  placeholder: "00.000.000-0"
+                %>
+                <% if @visitor.errors[:rg].any? %>
+                  <div class="invalid-feedback">
+                    <%= @visitor.errors[:rg].first %>
+                  </div>
+                <% end %>
+              </div>
+              
+              <div class="col-lg-3">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-fingerprint text-primary me-1"></i>
+                  CPF
+                </label>
+                <%= form.text_field :cpf, 
+                  class: "form-control cpf-mask #{'is-invalid' if @visitor.errors[:cpf].any?}", 
+                  placeholder: "000.000.000-00"
+                %>
+                <% if @visitor.errors[:cpf].any? %>
+                  <div class="invalid-feedback">
+                    <%= @visitor.errors[:cpf].first %>
+                  </div>
+                <% end %>
+              </div>
+              
+              <div class="col-lg-3">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-tag text-primary me-1"></i>
+                  Tipo <span class="text-danger">*</span>
+                </label>
+                <%= form.select :tipo, 
+                  [
+                    ['Visitante', 'visitante'], 
+                    ['Prestador de Serviço', 'prestador_servico'], 
+                    ['Entregador', 'entregador'],
+                    ['Funcionário', 'funcionario'],
+                    ['Outro', 'outro']
+                  ], 
+                  { prompt: "Selecione o tipo" },
+                  { class: "form-select #{'is-invalid' if @visitor.errors[:tipo].any?}", required: true }
+                %>
+                <% if @visitor.errors[:tipo].any? %>
+                  <div class="invalid-feedback">
+                    <%= @visitor.errors[:tipo].first %>
+                  </div>
+                <% else %>
+                  <div class="invalid-feedback">
+                    Por favor, selecione o tipo.
+                  </div>
+                <% end %>
+              </div>
+              
+              <div class="col-lg-3">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-birthday-cake text-primary me-1"></i>
+                  Data de Nascimento
+                </label>
+                <%= form.date_field :nascimento, 
+                  class: "form-control", 
+                  max: Date.current
+                %>
+                <small class="form-text text-muted">Opcional</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Files Upload Card -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-paperclip me-2"></i>
+              Arquivos e Documentos
+            </h5>
+          </div>
+          
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-camera text-success me-1"></i>
+                  Foto do Visitante
+                </label>
+                <%= form.file_field :foto, 
+                  class: "form-control", 
+                  accept: "image/*",
+                  data: { preview: "foto-preview" }
+                %>
+                <small class="form-text text-muted">
+                  <i class="fas fa-info-circle me-1"></i>
+                  Formatos aceitos: JPG, PNG, GIF (máx. 5MB)
+                </small>
+                <div id="foto-preview" class="mt-2"></div>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-file-alt text-success me-1"></i>
+                  Documentos
+                </label>
+                <%= form.file_field :documentos, 
+                  class: "form-control", 
+                  multiple: true, 
+                  accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx",
+                  data: { preview: "docs-preview" }
+                %>
+                <small class="form-text text-muted">
+                  <i class="fas fa-info-circle me-1"></i>
+                  Múltiplos arquivos: PDF, DOC, DOCX, imagens (máx. 10MB cada)
+                </small>
+                <div id="docs-preview" class="mt-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-2 mb-md-0">
+                <%= link_to building_visitors_path(@building), class: "btn btn-outline-secondary w-100" do %>
+                  <i class="fas fa-times me-1"></i>
+                  Cancelar
+                <% end %>
+              </div>
+              
+              <div class="col-md-6">
+                <%= form.submit "Cadastrar Visitante", 
+                  class: "btn btn-primary w-100", 
+                  data: { 
+                    confirm: "Tem certeza que deseja cadastrar este visitante?",
+                    disable_with: "<i class='fas fa-spinner fa-spin me-1'></i> Cadastrando..."
+                  } 
+                %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+  .card {
+    border: none;
+    border-radius: 10px;
+  }
+  
+  .card-header {
+    border-radius: 10px 10px 0 0 !important;
+    border-bottom: none;
+  }
+  
+  .form-label {
+    color: #495057;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+  
+  .text-danger {
+    font-weight: bold;
+  }
+  
+  .btn {
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  
+  .preview-image {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .file-info {
+    background: #f8f9fa;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 5px;
+    font-size: 0.875rem;
+  }
+</style>
+
+<!-- Form Validation and File Preview Script -->
+<script>
+  // Bootstrap form validation
+  (function() {
+    'use strict';
+    window.addEventListener('load', function() {
+      var forms = document.getElementsByClassName('needs-validation');
+      var validation = Array.prototype.filter.call(forms, function(form) {
+        form.addEventListener('submit', function(event) {
+          if (form.checkValidity() === false) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      });
+    }, false);
+  })();
+
+  // File preview functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    // Photo preview
+    const fotoInput = document.querySelector('input[name="visitor[foto]"]');
+    const fotoPreview = document.getElementById('foto-preview');
+    
+    if (fotoInput) {
+      fotoInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            fotoPreview.innerHTML = `
+              <img src="${e.target.result}" class="preview-image" alt="Preview">
+              <div class="file-info">
+                <i class="fas fa-image me-1"></i>
+                ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+              </div>
+            `;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          fotoPreview.innerHTML = '';
+        }
+      });
+    }
+    
+    // Documents preview
+    const docsInput = document.querySelector('input[name="visitor[documentos][]"]');
+    const docsPreview = document.getElementById('docs-preview');
+    
+    if (docsInput) {
+      docsInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        if (files.length > 0) {
+          let html = '<div class="row">';
+          files.forEach((file, index) => {
+            const icon = getFileIcon(file.type);
+            html += `
+              <div class="col-md-6 mb-2">
+                <div class="file-info">
+                  <i class="${icon} me-1"></i>
+                  ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)
+                </div>
+              </div>
+            `;
+          });
+          html += '</div>';
+          docsPreview.innerHTML = html;
+        } else {
+          docsPreview.innerHTML = '';
+        }
+      });
+    }
+  });
+  
+  // Get appropriate icon for file type
+  function getFileIcon(mimeType) {
+    if (mimeType.includes('pdf')) return 'fas fa-file-pdf text-danger';
+    if (mimeType.includes('word') || mimeType.includes('document')) return 'fas fa-file-word text-primary';
+    if (mimeType.includes('image')) return 'fas fa-file-image text-success';
+    return 'fas fa-file text-secondary';
+  }
+
+  // Input masks (if you have a mask library)
+  document.addEventListener('DOMContentLoaded', function() {
+    // Phone mask
+    document.querySelectorAll('.phone-mask').forEach(function(input) {
+      input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length <= 11) {
+          value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+          if (value.length === 14) {
+            e.target.value = value;
+          }
+        }
+      });
+    });
+    
+    // CPF mask
+    document.querySelectorAll('.cpf-mask').forEach(function(input) {
+      input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        value = value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        e.target.value = value;
+      });
+    });
+    
+    // RG mask
+    document.querySelectorAll('.rg-mask').forEach(function(input) {
+      input.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{1})/, '$1.$2.$3-$4');
+        e.target.value = value;
+      });
+    });
+  });
+
+  // Auto-dismiss alerts after 5 seconds
+  setTimeout(function() {
+    var alert = document.querySelector('.alert-danger');
+    if (alert) {
+      var bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    }
+  }, 8000);
+</script>

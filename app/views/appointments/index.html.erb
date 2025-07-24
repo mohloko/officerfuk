@@ -145,7 +145,7 @@
                 </td>
                 
                 <td>
-                  <%= link_to [appointment.building, appointment.visitor], class: "text-decoration-none" do %>
+                  <%= link_to visitor_path(appointment.visitor), class: "text-decoration-none" do %>
                     <strong><%= appointment.visitor.nome %></strong><br>
                     <small class="text-muted"><%= appointment.visitor.tipo.humanize %></small>
                   <% end %>

@@ -34,7 +34,15 @@ get "buildings/:building_id/gates/mail", to: "gates#mail", as: "building_gates_m
     resources :gates, shallow: true
     resources :visitors, shallow: true 
 
-  get 'mailbox', to: 'buildings#mailbox', as: 'mailbox'
+    get 'mailbox', to: 'buildings#mailbox', as: 'mailbox'
+
+    # Rotas para o sistema de visitas
+    resources :appointments do
+      member do
+        patch :encerrar
+        patch :cancelar
+      end
+    end
 
   end
 

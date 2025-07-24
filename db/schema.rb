@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_07_23_191851) do
+ActiveRecord::Schema[7.0].define(version: 2025_07_23_222217) do
   create_table "active_storage_attachments", charset: "utf8mb4", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -50,6 +50,24 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_23_191851) do
     t.bigint "condominium_id"
     t.index ["apartment_id"], name: "index_apartments_condominiums_on_apartment_id"
     t.index ["condominium_id"], name: "index_apartments_condominiums_on_condominium_id"
+  end
+
+  create_table "appointments", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "building_id", null: false
+    t.bigint "visitor_id", null: false
+    t.datetime "data_visita", null: false
+    t.text "observacoes"
+    t.string "status", default: "ativa"
+    t.string "apartamento_visitado"
+    t.string "autorizador"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id", "data_visita"], name: "index_appointments_on_building_id_and_data_visita"
+    t.index ["building_id"], name: "index_appointments_on_building_id"
+    t.index ["data_visita"], name: "index_appointments_on_data_visita"
+    t.index ["status"], name: "index_appointments_on_status"
+    t.index ["visitor_id", "data_visita"], name: "index_appointments_on_visitor_id_and_data_visita"
+    t.index ["visitor_id"], name: "index_appointments_on_visitor_id"
   end
 
   create_table "buildings", charset: "utf8mb4", force: :cascade do |t|
@@ -172,6 +190,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_23_191851) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "appointments", "buildings"
+  add_foreign_key "appointments", "visitors"
   add_foreign_key "cars", "residents"
   add_foreign_key "visitors", "buildings"
 end

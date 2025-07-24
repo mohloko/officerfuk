@@ -1,0 +1,145 @@
+<!-- app/views/appointments/new.html.erb -->
+<% content_for :title, "Registrar Nova Visita" %>
+
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+      
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-1">
+            <i class="fas fa-user-plus text-primary me-2"></i>
+            Registrar Nova Visita
+          </h1>
+          <p class="text-muted mb-0">
+            <i class="fas fa-building me-1"></i>
+            <%= @building.name %>
+          </p>
+        </div>
+        
+        <div class="btn-group" role="group">
+          <%= link_to building_appointments_path(@building), class: "btn btn-outline-secondary btn-sm" do %>
+            <i class="fas fa-arrow-left me-1"></i> Voltar
+          <% end %>
+        </div>
+      </div>
+
+      <%= form_with model: [@building, @appointment], local: true, html: { class: "needs-validation", novalidate: true } do |form| %>
+        
+        <!-- Error Messages -->
+        <% if @appointment.errors.any? %>
+          <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Por favor, corrija os seguintes erros:</strong>
+            <ul class="mb-0 mt-2">
+              <% @appointment.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% end %>
+
+        <!-- Dados da Visita -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-clipboard-list me-2"></i>
+              Dados da Visita
+            </h5>
+          </div>
+          
+          <div class="card-body">
+            <!-- Visitante e Data -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-user text-primary me-1"></i>
+                  Visitante <span class="text-danger">*</span>
+                </label>
+                <%= form.select :visitor_id,
+                    options_for_select([['Selecione o visitante', '']] + @visitantes.map { |v| [v.nome, v.id] }, @appointment.visitor_id),
+                    {}, 
+                    { class: "form-select #{'is-invalid' if @appointment.errors[:visitor_id].any?}", required: true } %>
+                <% if @appointment.errors[:visitor_id].any? %>
+                  <div class="invalid-feedback">
+                    <%= @appointment.errors[:visitor_id].first %>
+                  </div>
+                <% end %>
+                <div class="form-text">
+                  Não encontrou o visitante? 
+                  <%= link_to "Cadastre aqui", new_building_visitor_path(@building), target: "_blank", class: "text-decoration-none" %>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-calendar text-primary me-1"></i>
+                  Data e Hora da Visita <span class="text-danger">*</span>
+                </label>
+                <%= form.datetime_local_field :data_visita,
+                    value: @appointment.data_visita&.strftime('%Y-%m-%dT%H:%M'),
+                    class: "form-control #{'is-invalid' if @appointment.errors[:data_visita].any?}",
+                    required: true %>
+                <% if @appointment.errors[:data_visita].any? %>
+                  <div class="invalid-feedback">
+                    <%= @appointment.errors[:data_visita].first %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Apartamento e Autorizador -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-home text-primary me-1"></i>
+                  Apartamento Visitado <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :apartamento_visitado,
+                    class: "form-control #{'is-invalid' if @appointment.errors[:apartamento_visitado].any?}",
+                    placeholder: "Ex: 101, 205, 1501",
+                    required: true %>
+                <% if @appointment.errors[:apartamento_visitado].any? %>
+                  <div class="invalid-feedback">
+                    <%= @appointment.errors[:apartamento_visitado].first %>
+                  </div>
+                <% end %>
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  <i class="fas fa-user-check text-primary me-1"></i>
+                  Autorizado por
+                </label>
+                <%= form.text_field :autorizador,
+                    class: "form-control",
+                    placeholder: "Nome de quem autorizou a visita" %>
+                <div class="form-text">Campo opcional</div>
+              </div>
+            </div>
+
+            <!-- Observações -->
+            <div class="mb-3">
+              <label class="form-label fw-bold">
+                <i class="fas fa-sticky-note text-primary me-1"></i>
+                Observações
+              </label>
+              <%= form.text_area :observacoes,
+                  class: "form-control",
+                  rows: 4,
+                  placeholder: "Observações sobre a visita, motivo, observações especiais, etc." %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+          <%= link_to "Cancelar", building_appointments_path(@building), class: "btn btn-outline-secondary me-md-2" %>
+          <%= form.submit "Registrar Visita", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

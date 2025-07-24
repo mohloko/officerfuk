@@ -5,6 +5,8 @@ class Visitor < ApplicationRecord
   # Active Storage para foto e documentos
   has_one_attached :foto
   has_many_attached :documentos
+  #visitas
+  has_many :appointments, dependent: :destroy
   
   # Validações
   validates :nome, presence: true, length: { minimum: 2, maximum: 100 }
@@ -19,6 +21,29 @@ class Visitor < ApplicationRecord
   scope :por_tipo, ->(tipo) { where(tipo: tipo) }
   scope :com_foto, -> { joins(:foto_attachment) }
   scope :com_documentos, -> { joins(:documentos_attachments) }
+
+
+  # Novos métodos para visitas
+  def ultima_visita
+    appointments.order(data_visita: :desc).first
+  end
+  
+  def total_visitas
+    appointments.count
+  end
+  
+  def visitas_este_mes
+    appointments.este_mes.count
+  end
+  
+  def tem_visita_ativa?
+    appointments.ativas.exists?
+  end
+  
+  def visita_ativa
+    appointments.ativas.first
+  end
+
   
   # Callbacks
   before_save :formatar_campos

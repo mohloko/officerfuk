@@ -1,0 +1,224 @@
+<!-- app/views/appointments/index.html.erb -->
+<% content_for :title, "Controle de Visitas" %>
+
+<div class="container-fluid py-4">
+  <!-- Header com estatísticas -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">
+          <i class="fas fa-clipboard-list text-primary me-2"></i>
+          Controle de Visitas - <%= @building.name %>
+        </h1>
+        <%= link_to new_building_appointment_path(@building), class: "btn btn-primary" do %>
+          <i class="fas fa-plus me-1"></i> Nova Visita
+        <% end %>
+      </div>
+      
+      <!-- Cards de estatísticas -->
+      <div class="row g-3">
+        <div class="col-md-3">
+          <div class="card bg-primary text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Visitas Hoje</h6>
+                  <h4 class="mb-0"><%= @stats[:total_hoje] %></h4>
+                </div>
+                <i class="fas fa-calendar-day fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card bg-success text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Visitas Ativas</h6>
+                  <h4 class="mb-0"><%= @stats[:ativas] %></h4>
+                </div>
+                <i class="fas fa-user-check fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card bg-info text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Encerradas Hoje</h6>
+                  <h4 class="mb-0"><%= @stats[:encerradas_hoje] %></h4>
+                </div>
+                <i class="fas fa-user-times fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card bg-warning text-white">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Total do Mês</h6>
+                  <h4 class="mb-0"><%= @stats[:total_mes] %></h4>
+                </div>
+                <i class="fas fa-chart-bar fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <%= form_with url: building_appointments_path(@building), method: :get, local: true, class: "row g-3" do |form| %>
+        <div class="col-md-2">
+          <%= form.select :status, 
+              options_for_select([
+                ['Todos os Status', ''],
+                ['Ativas', 'ativa'],
+                ['Encerradas', 'encerrada'],
+                ['Canceladas', 'cancelada']
+              ], params[:status]), 
+              {}, { class: "form-select" } %>
+        </div>
+        
+        <div class="col-md-2">
+          <%= form.date_field :data, value: params[:data], class: "form-control", placeholder: "Data" %>
+        </div>
+        
+        <div class="col-md-2">
+          <%= form.text_field :apartamento, value: params[:apartamento], class: "form-control", placeholder: "Apartamento" %>
+        </div>
+        
+        <div class="col-md-3">
+          <%= form.select :visitor_id,
+              options_for_select([['Todos os Visitantes', '']] + @visitantes.map { |v| [v.nome, v.id] }, params[:visitor_id]),
+              {}, { class: "form-select" } %>
+        </div>
+        
+        <div class="col-md-3">
+          <%= form.submit "Filtrar", class: "btn btn-outline-primary me-2" %>
+          <%= link_to "Limpar", building_appointments_path(@building), class: "btn btn-outline-secondary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Lista de Visitas -->
+  <div class="card">
+    <div class="card-header">
+      <h5 class="card-title mb-0">
+        <i class="fas fa-list me-2"></i>Lista de Visitas
+      </h5>
+    </div>
+    
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Data/Hora</th>
+              <th>Visitante</th>
+              <th>Apartamento</th>
+              <th>Status</th>
+              <th>Duração</th>
+              <th>Autorizador</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+
+
+            <% @appointments.each do |appointment| %>
+              <tr>
+                <td>
+                  <strong><%= appointment.data_visita.strftime('%d/%m/%Y') %></strong><br>
+                  <small class="text-muted"><%= appointment.data_visita.strftime('%H:%M') %></small>
+                </td>
+                
+                <td>
+                  <%= link_to [appointment.building, appointment.visitor], class: "text-decoration-none" do %>
+                    <strong><%= appointment.visitor.nome %></strong><br>
+                    <small class="text-muted"><%= appointment.visitor.tipo.humanize %></small>
+                  <% end %>
+                </td>
+                
+                <td>
+                  <span class="badge bg-secondary"><%= appointment.apartamento_visitado %></span>
+                </td>
+                
+                <td>
+                  <% case appointment.status %>
+                  <% when 'ativa' %>
+                    <span class="badge bg-success">
+                      <i class="fas fa-circle me-1"></i>Ativa
+                    </span>
+                  <% when 'encerrada' %>
+                    <span class="badge bg-secondary">
+                      <i class="fas fa-check me-1"></i>Encerrada
+                    </span>
+                  <% when 'cancelada' %>
+                    <span class="badge bg-danger">
+                      <i class="fas fa-times me-1"></i>Cancelada
+                    </span>
+                  <% end %>
+                </td>
+                
+                <td>
+                  <small class="text-muted"><%= appointment.duracao_formatada %></small>
+                </td>
+                
+                <td>
+                  <small class="text-muted"><%= appointment.autorizador || 'N/A' %></small>
+                </td>
+                
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <%= link_to [appointment.building, appointment], class: "btn btn-outline-primary btn-sm" do %>
+                      <i class="fas fa-eye"></i>
+                    <% end %>
+                    
+                    <% if appointment.ativa? %>
+                      <%= link_to encerrar_building_appointment_path(appointment.building, appointment), 
+                          method: :patch,
+                          data: { 
+                            confirm: "Deseja encerrar esta visita?",
+                            bs_toggle: "modal",
+                            bs_target: "#encerrarModal#{appointment.id}"
+                          },
+                          class: "btn btn-outline-success btn-sm" do %>
+                        <i class="fas fa-check"></i>
+                      <% end %>
+                      
+                      <%= link_to cancelar_building_appointment_path(appointment.building, appointment), 
+                          method: :patch,
+                          data: { confirm: "Deseja cancelar esta visita?" },
+                          class: "btn btn-outline-danger btn-sm" do %>
+                        <i class="fas fa-times"></i>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    
+    <% if @appointments.respond_to?(:current_page) %>
+      <div class="card-footer">
+        <%= paginate @appointments %>
+      </div>
+    <% end %>
+  </div>
+</div>

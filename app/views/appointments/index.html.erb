@@ -10,68 +10,16 @@
           <i class="fas fa-clipboard-list text-primary me-2"></i>
           Controle de Visitas - <%= @building.name %>
         </h1>
+        <%= link_to new_building_visitor_path(@building), class: "btn btn-warning" do %>
+          <i class="fas fa-plus me-1"></i> Novo Visitante
+        <% end %>
         <%= link_to new_building_appointment_path(@building), class: "btn btn-primary" do %>
           <i class="fas fa-plus me-1"></i> Nova Visita
         <% end %>
       </div>
       
-      <!-- Cards de estatísticas -->
-      <div class="row g-3">
-        <div class="col-md-3">
-          <div class="card bg-primary text-white">
-            <div class="card-body">
-              <div class="d-flex justify-content-between">
-                <div>
-                  <h6 class="card-title">Visitas Hoje</h6>
-                  <h4 class="mb-0"><%= @stats[:total_hoje] %></h4>
-                </div>
-                <i class="fas fa-calendar-day fa-2x opacity-75"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="col-md-3">
-          <div class="card bg-success text-white">
-            <div class="card-body">
-              <div class="d-flex justify-content-between">
-                <div>
-                  <h6 class="card-title">Visitas Ativas</h6>
-                  <h4 class="mb-0"><%= @stats[:ativas] %></h4>
-                </div>
-                <i class="fas fa-user-check fa-2x opacity-75"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="col-md-3">
-          <div class="card bg-info text-white">
-            <div class="card-body">
-              <div class="d-flex justify-content-between">
-                <div>
-                  <h6 class="card-title">Encerradas Hoje</h6>
-                  <h4 class="mb-0"><%= @stats[:encerradas_hoje] %></h4>
-                </div>
-                <i class="fas fa-user-times fa-2x opacity-75"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="col-md-3">
-          <div class="card bg-warning text-white">
-            <div class="card-body">
-              <div class="d-flex justify-content-between">
-                <div>
-                  <h6 class="card-title">Total do Mês</h6>
-                  <h4 class="mb-0"><%= @stats[:total_mes] %></h4>
-                </div>
-                <i class="fas fa-chart-bar fa-2x opacity-75"></i>
-              </div>
-            </div>
-          </div>
-        </div>
+
+
       </div>
     </div>
   </div>

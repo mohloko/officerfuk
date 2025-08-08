@@ -15,13 +15,20 @@
               </small>
             </p>
             
-            <button type="button" 
-                    class=" btn <%= gate.kind == 'door' ? 'btn-primary' : 'btn-warning' %> w-100"
-                    data-gate-id="<%= gate.id %>"
-                    data-url="<%= activate_relay_gate_path(gate) %>"
-                    onclick="activateRelay(this)">
-              Acionar!
-            </button>
+<button type="button"
+        class="btn <%= gate.kind == 'door' ? 'btn-primary' : gate.kind == 'carro' ? 'btn-success' : 'btn-warning' %> w-100"
+        data-gate-id="<%= gate.id %>"
+        data-url="<%= activate_relay_gate_path(gate) %>"
+        onclick="activateRelay(this)">
+  <% if gate.kind == 'door' %>
+    <i class="fas fa-door-open me-1"></i>
+  <% elsif gate.kind == 'carro' %>
+    <i class="fas fa-car me-1"></i>
+  <% else %>
+  <% end %>
+  Acionar!
+</button>
+
           </div>
         </div>
       </div>

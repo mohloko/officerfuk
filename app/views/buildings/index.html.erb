@@ -31,7 +31,7 @@
                     <i class="fas fa-building me-1"></i>Condomínio
                   </th>
                   <th scope="col" class="text-center">Ações</th>
-                  <th scope="col" class="text-center">Encomendas</th>
+                  <th scope="col" class="text-center">Links</th>
                   <th scope="col" class="text-center">Contatos</th>
                 </tr>
               </thead>
@@ -91,7 +91,7 @@
                     <!-- Orders Section -->
                     <td class="text-center align-middle">
                       <% pending_orders = building.orders.where(delivered: nil).count %>
-                      <div class="btn-group" role="group">
+                      <div class="d-flex gap-2">
                         <% if pending_orders > 0 %>
                           <%= link_to building_orders_path(building), 
                               class: "btn btn-danger btn-sm position-relative",
@@ -103,16 +103,21 @@
                           <% end %>
                         <% else %>
                           <%= link_to building_orders_path(building), 
-                              class: "btn btn-outline-primary btn-sm",
+                              class: "btn btn-outline-primary btn-sm me-1",
                               title: "Ver Encomendas" do %>
                             <i class="fas fa-box me-1"></i>Encomendas
                           <% end %>
                         <% end %>
                         
-                        <%= link_to new_building_order_path(building), 
-                            class: "btn btn-outline-success btn-sm",
-                            title: "Adicionar Encomenda" do %>
-                          <i class="fas fa-plus"></i>
+
+                        <%= link_to building_appointments_path(building), 
+                            class: "btn btn-warning btn-sm",
+                            title: "Visitas" do %>
+
+                            <i class=""></i>Visitas
+                            <span class="position-absolute top-0 start-100 translate-middle rounded-pill bg-warning">
+
+
                         <% end %>
                       </div>
                     </td>

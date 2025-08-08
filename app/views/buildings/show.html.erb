@@ -8,6 +8,10 @@
     </div>
     <div>
 
+        <%= link_to '<i class="fas fa-plus-circle"></i> Visitas'.html_safe, 
+                    building_appointments_path(building_id: @building.id), 
+                    class: 'btn btn-warning' %>
+
         <%= link_to '<i class="fas fa-plus-circle"></i> Novo Morador'.html_safe, 
                     new_resident_path(building_id: @building.id), 
                     class: 'btn btn-success' %>

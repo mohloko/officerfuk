@@ -1,9 +1,207 @@
-<h1>Editar Condomínio</h1>
-
-<%= form_with model: @order do |form| %>
-  <%= form.text_field :recipient, placeholder: "Destinatário" %>
-  <%= form.text_field :apartment, placeholder: "Apartamento" %>
-  <%= form.text_field :mailbox, placeholder: "Guichê" %>
-  <%= form.text_field :delivered, placeholder: "Entregue à" %>
-  <%= form.submit "Salvar"%>
-<% end %>
+<!-- app/views/orders/edit.html.erb -->
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+          <h3 class="mb-0">
+            <i class="fas fa-edit me-2"></i>
+            Editar Encomenda #<%= @order.id %>
+          </h3>
+        </div>
+        
+        <div class="card-body">
+          <!-- Informações do Pedido -->
+          <div class="alert alert-light border mb-4">
+            <div class="row">
+              <div class="col-md-6">
+                <small class="text-muted">Condomínio:</small>
+                <p class="mb-1"><strong><%= @order.building.name %></strong></p>
+              </div>
+              <div class="col-md-6">
+                <small class="text-muted">Cadastrado em:</small>
+                <p class="mb-1"><strong><%= @order.created_at.strftime("%d/%m/%Y às %H:%M") %></strong></p>
+              </div>
+            </div>
+          </div>
+          
+          <%= form_with model: @order, local: true do |form| %>
+            <% if @order.errors.any? %>
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <h6 class="alert-heading">
+                  <i class="fas fa-exclamation-triangle me-2"></i>
+                  <%= pluralize(@order.errors.count, "erro") %> encontrado(s):
+                </h6>
+                <ul class="mb-0">
+                  <% @order.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            <% end %>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="order_recipient" class="form-label">
+                  <i class="fas fa-user me-1"></i>
+                  Destinatário <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :recipient, 
+                    class: "form-control", 
+                    placeholder: "Nome do destinatário",
+                    required: true %>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="order_apartment" class="form-label">
+                  <i class="fas fa-door-open me-1"></i>
+                  Apartamento <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :apartment, 
+                    class: "form-control", 
+                    placeholder: "Ex: 101, 202, 303",
+                    required: true %>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="order_mailbox" class="form-label">
+                  <i class="fas fa-inbox me-1"></i>
+                  Guichê <span class="text-danger">*</span>
+                </label>
+                
+                <%
+                  # Buscar guichês do tipo 'mail' do prédio
+                  mail_gates = @order.building.gates.where(kind: 'mail')
+                  
+                  # Buscar guichês já ocupados (exceto o atual)
+                  occupied_mailboxes = @order.building.orders
+                    .where(delivered: nil)
+                    .where.not(id: @order.id)
+                    .pluck(:mailbox)
+                  
+                  # Incluir o guichê atual como disponível
+                  available_gates = mail_gates.reject { |gate| 
+                    occupied_mailboxes.include?(gate.name) && gate.name != @order.mailbox 
+                  }
+                %>
+                
+                <%= form.select :mailbox,
+                    options_for_select(available_gates.map { |gate| 
+                      status = gate.name == @order.mailbox ? " (Atual)" : ""
+                      ["Guichê #{gate.name} - #{gate.id}#{status}", gate.name] 
+                    }, @order.mailbox),
+                    { prompt: "Selecione um guichê" },
+                    { class: "form-select", required: true } %>
+                    
+                <div class="form-text">
+                  <% if @order.mailbox.present? %>
+                    Guichê atual: <strong><%= @order.mailbox %></strong>
+                  <% end %>
+                </div>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="order_delivered" class="form-label">
+                  <i class="fas fa-user-check me-1"></i>
+                  Entregue para
+                </label>
+                <%= form.text_field :delivered, 
+                    class: "form-control", 
+                    placeholder: "Nome de quem recebeu (deixe vazio se não entregue)" %>
+                <div class="form-text">
+                  Preencha este campo apenas quando a encomenda for entregue
+                </div>
+              </div>
+            </div>
+            
+            <!-- Informações Adicionais -->
+            <div class="mb-4">
+              <label for="order_name" class="form-label">
+                <i class="fas fa-tag me-1"></i>
+                Descrição/Observações
+              </label>
+              <%= form.text_area :name, 
+                  class: "form-control", 
+                  rows: 2,
+                  placeholder: "Ex: Caixa grande, envelope, pacote frágil..." %>
+            </div>
+            
+            <!-- Status da Encomenda -->
+            <div class="mb-4">
+              <label class="form-label">
+                <i class="fas fa-info-circle me-1"></i>
+                Status Atual
+              </label>
+              <div>
+                <% if @order.delivered.present? %>
+                  <span class="badge bg-success fs-6">
+                    <i class="fas fa-check-circle me-1"></i>
+                    Entregue para: <%= @order.delivered %>
+                  </span>
+                  <small class="text-muted ms-2">
+                    em <%= @order.updated_at.strftime("%d/%m/%Y às %H:%M") %>
+                  </small>
+                <% else %>
+                  <span class="badge bg-warning text-dark fs-6">
+                    <i class="fas fa-clock me-1"></i>
+                    Aguardando Entrega
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+              <div>
+                <%= link_to building_orders_path(@order.building), class: "btn btn-outline-secondary" do %>
+                  <i class="fas fa-arrow-left me-1"></i> Voltar
+                <% end %>
+              </div>
+              
+              <div>
+                <% if @order.delivered.blank? %>
+                  <%= link_to order_path(@order), method: :delete, 
+                      data: { confirm: "Tem certeza que deseja excluir esta encomenda?" },
+                      class: "btn btn-outline-danger me-2" do %>
+                    <i class="fas fa-trash me-1"></i> Excluir
+                  <% end %>
+                <% end %>
+                
+                <%= form.button type: "submit", class: "btn btn-primary" do %>
+                  <i class="fas fa-save me-1"></i> Salvar Alterações
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+      <!-- Card de Histórico -->
+      <div class="card mt-3 border-secondary">
+        <div class="card-body">
+          <h6 class="card-title">
+            <i class="fas fa-history me-1"></i> Histórico
+          </h6>
+          <ul class="small mb-0 list-unstyled">
+            <li>
+              <i class="fas fa-plus-circle text-success me-1"></i>
+              <strong>Criado em:</strong> <%= @order.created_at.strftime("%d/%m/%Y às %H:%M") %>
+            </li>
+            <li>
+              <i class="fas fa-edit text-primary me-1"></i>
+              <strong>Última modificação:</strong> <%= @order.updated_at.strftime("%d/%m/%Y às %H:%M") %>
+            </li>
+            <% if @order.delivered.present? %>
+              <li>
+                <i class="fas fa-check-circle text-success me-1"></i>
+                <strong>Entregue para:</strong> <%= @order.delivered %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

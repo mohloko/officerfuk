@@ -1,77 +1,129 @@
-<div class="container mt-5">
+<!-- app/views/orders/new.html.erb -->
+<div class="container mt-4">
   <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-      <div class="card shadow">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
         <div class="card-header bg-primary text-white">
-          <h3 class="card-title mb-0">Cadastrar encomenda do <%= @building.name %></h3>
+          <h3 class="mb-0">
+            <i class="fas fa-box me-2"></i>
+            Cadastrar Encomenda - <%= @building.name %>
+          </h3>
         </div>
         
         <div class="card-body">
-          <%= form_with(model: [@building, @order], local: true, html: { class: 'needs-validation', novalidate: true }) do |form| %>
+          <%= form_with(model: [@building, @order], local: true) do |form| %>
             <% if @order.errors.any? %>
-              <div class="alert alert-danger" id="error_explanation">
-                <h4><%= pluralize(@order.errors.count, "erro") %> impediram esta encomenda de ser salva:</h4>
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <h6 class="alert-heading">
+                  <i class="fas fa-exclamation-triangle me-2"></i>
+                  <%= pluralize(@order.errors.count, "erro") %> encontrado(s):
+                </h6>
                 <ul class="mb-0">
                   <% @order.errors.full_messages.each do |message| %>
                     <li><%= message %></li>
                   <% end %>
                 </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
               </div>
             <% end %>
-
-            <div class="mb-3">
-              <%= form.label :recipient, "Destinatário", class: "form-label fw-bold" %>
-              <%= form.text_field :recipient, class: "form-control", placeholder: "Nome completo do destinatário", required: true %>
-              <div class="invalid-feedback">
-                Por favor, informe o destinatário.
-              </div>
-            </div>
-
+            
             <div class="row">
               <div class="col-md-6 mb-3">
-                <%= form.label :apartment, "Apartamento", class: "form-label fw-bold" %>
-                <%= form.text_field :apartment, class: "form-control", placeholder: "Número do apartamento" %>
-                <div class="invalid-feedback">
-                  Por favor, informe o apartamento.
-                </div>
+                <label for="order_recipient" class="form-label">
+                  <i class="fas fa-user me-1"></i>
+                  Destinatário <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :recipient, 
+                    class: "form-control", 
+                    placeholder: "Nome do destinatário",
+                    required: true,
+                    autofocus: true %>
               </div>
               
               <div class="col-md-6 mb-3">
-                <%= form.label :mailbox, "Guichê", class: "form-label fw-bold" %>
-                <%= form.text_field :mailbox, class: "form-control", placeholder: "Número do guichê" %>
+                <label for="order_apartment" class="form-label">
+                  <i class="fas fa-door-open me-1"></i>
+                  Apartamento <span class="text-danger">*</span>
+                </label>
+                <%= form.text_field :apartment, 
+                    class: "form-control", 
+                    placeholder: "Ex: 101, 202, 303",
+                    required: true %>
               </div>
             </div>
-
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-              <%= link_to "Cancelar", @building, class: "btn btn-outline-secondary me-md-2" %>
-              <%= form.submit "Cadastrar", class: "btn btn-primary" %>
+            
+            <div class="mb-4">
+              <label for="order_mailbox" class="form-label">
+                <i class="fas fa-inbox me-1"></i>
+                Guichê Disponível <span class="text-danger">*</span>
+              </label>
+              
+              <%
+                # Buscar guichês do tipo 'mail' do prédio
+                mail_gates = @building.gates.where(kind: 'mail')
+                
+                # Buscar guichês já ocupados (encomendas não entregues)
+                occupied_mailboxes = @building.orders.where(delivered: nil).pluck(:mailbox)
+                
+                # Filtrar apenas guichês disponíveis
+                available_gates = mail_gates.reject { |gate| occupied_mailboxes.include?(gate.name) }
+              %>
+              
+              <% if available_gates.any? %>
+                <%= form.select :mailbox,
+                    options_for_select(available_gates.map { |gate| 
+                      ["Guichê #{gate.name} - #{gate.id}", gate.name] 
+                    }),
+                    { prompt: "Selecione um guichê disponível" },
+                    { class: "form-select", required: true } %>
+                
+                <div class="form-text">
+                  <i class="fas fa-info-circle text-info me-1"></i>
+                  <%= available_gates.count %> guichê(s) disponível(is) de <%= mail_gates.count %> no total
+                </div>
+              <% else %>
+                <div class="alert alert-warning">
+                  <i class="fas fa-exclamation-triangle me-2"></i>
+                  <strong>Nenhum guichê disponível no momento.</strong>
+                  <br>
+                  Todos os <%= mail_gates.count %> guichês estão ocupados com encomendas.
+                  Por favor, entregue alguma encomenda antes de cadastrar uma nova.
+                </div>
+                <%= form.hidden_field :mailbox, value: "" %>
+              <% end %>
+            </div>
+            
+            <!-- Informações Adicionais (Opcional) -->
+            <div class="mb-4">
+              <label for="order_name" class="form-label">
+                <i class="fas fa-tag me-1"></i>
+                Descrição/Observações (Opcional)
+              </label>
+              <%= form.text_area :name, 
+                  class: "form-control", 
+                  rows: 2,
+                  placeholder: "Ex: Caixa grande, envelope, pacote frágil..." %>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <%= link_to building_orders_path(@building), class: "btn btn-outline-secondary" do %>
+                <i class="fas fa-times me-1"></i> Cancelar
+              <% end %>
+              
+              <% if available_gates.any? %>
+                <%= form.button type: "submit", class: "btn btn-primary" do %>
+                  <i class="fas fa-save me-1"></i> Cadastrar Encomenda
+                <% end %>
+              <% else %>
+                <button type="button" class="btn btn-primary" disabled>
+                  <i class="fas fa-save me-1"></i> Cadastrar Encomenda
+                </button>
+              <% end %>
             </div>
           <% end %>
         </div>
       </div>
+      
     </div>
   </div>
 </div>
-
-<!-- Optional: Add client-side validation -->
-<script>
-// Example starter JavaScript for disabling form submissions if there are invalid fields
-(() => {
-  'use strict'
-
-  // Fetch all the forms we want to apply custom Bootstrap validation styles to
-  const forms = document.querySelectorAll('.needs-validation')
-
-  // Loop over them and prevent submission
-  Array.from(forms).forEach(form => {
-    form.addEventListener('submit', event => {
-      if (!form.checkValidity()) {
-        event.preventDefault()
-        event.stopPropagation()
-      }
-
-      form.classList.add('was-validated')
-    }, false)
-  })
-})()
-</script>

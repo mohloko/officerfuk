@@ -72,7 +72,7 @@
               <% if available_gates.any? %>
                 <%= form.select :mailbox,
                     options_for_select(available_gates.map { |gate| 
-                      ["Guichê #{gate.name} - #{gate.id}", gate.name] 
+                      ["Guichê #{gate.name}", gate.name] 
                     }),
                     { prompt: "Selecione um guichê disponível" },
                     { class: "form-select", required: true } %>

@@ -4,270 +4,396 @@
     <div class="col-12">
       <div class="d-flex justify-content-between align-items-center">
         <h2 class="mb-0">
-          <i class="fas fa-car me-2"></i>Lista de Veículos
+          <i class="fas fa-car me-2"></i>Veículos por Condomínio
         </h2>
         <%= link_to 'Novo Veículo', new_car_path, class: 'btn btn-primary' %>
       </div>
     </div>
   </div>
 
-  <!-- Search and Filters -->
-  <div class="row mb-3">
-    <div class="col-md-4">
+  <!-- Search Bar -->
+  <div class="row mb-4">
+    <div class="col-md-6">
       <div class="input-group">
         <span class="input-group-text">
           <i class="fas fa-search"></i>
         </span>
         <input 
-          id="myInput" 
+          id="globalSearch" 
           type="text" 
           class="form-control" 
-          placeholder="Buscar por modelo, cor, marca, placa..." 
-          onkeyup="applyFilters()"
+          placeholder="Buscar por modelo, cor, marca, placa ou proprietário..." 
+          onkeyup="filterAllTables()"
         >
       </div>
     </div>
-    <div class="col-md-4">
-      <select id="buildingFilter" class="form-select" onchange="applyFilters()">
-        <option value="">Todos os Condomínios</option>
-        <% @cars.map(&:resident).map(&:building).uniq.sort_by(&:name).each do |building| %>
-          <option value="<%= building.name %>"><%= building.name %></option>
-        <% end %>
-      </select>
-    </div>
-    <div class="col-md-4">
+    <div class="col-md-6">
       <div class="d-flex justify-content-end align-items-center">
-        <button id="clearFilters" class="btn btn-outline-secondary btn-sm me-3" onclick="clearAllFilters()">
-          <i class="fas fa-times"></i> Limpar Filtros
+        <button id="expandAll" class="btn btn-outline-primary btn-sm me-2" onclick="expandAllBuildings()">
+          <i class="fas fa-expand"></i> Expandir Todos
+        </button>
+        <button id="collapseAll" class="btn btn-outline-secondary btn-sm me-3" onclick="collapseAllBuildings()">
+          <i class="fas fa-compress"></i> Recolher Todos
         </button>
         <small class="text-muted">
-          <span id="visibleCount"><%= @cars.count %></span> de <span class="badge bg-secondary"><%= @cars.count %></span> veículos
+          Total: <span class="badge bg-secondary"><%= @cars.count %></span> veículos
         </small>
       </div>
     </div>
   </div>
 
-  <!-- Vehicles Table -->
-  <div class="row">
-    <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table id="myTable" class="table table-hover table-striped mb-0">
-              <thead class="table-dark">
-                <tr>
-                  <th><i class="fas fa-car me-1"></i> Modelo</th>
-                  <th><i class="fas fa-palette me-1"></i> Cor</th>
-                  <th><i class="fas fa-industry me-1"></i> Marca</th>
-                  <th><i class="fas fa-id-card me-1"></i> Placa</th>
-                  <th><i class="fas fa-user me-1"></i> Proprietário</th>
-                  <th><i class="fas fa-door-closed me-1"></i> Apto.</th>
-                  <th><i class="fas fa-building me-1"></i> Condomínio</th>
-                  <th class="text-center" width="200">Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                <% if @cars.any? %>
-                  <% @cars.each do |car| %>
+  <!-- Buildings with Cars -->
+  <% @cars.includes(:resident => :building).group_by { |car| car.resident.building }.sort_by { |building, _| building.name }.each do |building, building_cars| %>
+    <div class="row mb-3 building-section">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <!-- Building Header -->
+          <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center" 
+               style="cursor: pointer;" 
+               onclick="toggleBuilding('<%= building.id %>')"
+               data-bs-toggle="collapse" 
+               data-bs-target="#building-<%= building.id %>">
+            <div>
+              <h5 class="mb-0">
+                <i class="fas fa-building me-2"></i>
+                <%= building.name %>
+                <span class="badge bg-light text-primary ms-2">
+                  <span class="car-count"><%= building_cars.count %></span> veículo<%= 's' if building_cars.count != 1 %>
+                </span>
+              </h5>
+            </div>
+            <div>
+              <span class="badge bg-warning text-dark me-2">
+                Ramal: <%= building.ramal %>
+              </span>
+              <i class="fas fa-chevron-down toggle-icon" id="icon-<%= building.id %>"></i>
+            </div>
+          </div>
+
+          <!-- Building Cars Table -->
+          <div class="collapse show" id="building-<%= building.id %>">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 building-table" data-building-id="<%= building.id %>">
+                  <thead class="table-light">
                     <tr>
-                      <td class="fw-semibold"><%= car.model %></td>
-                      <td>
-                        <span class="badge rounded-pill" style="background-color: <%= car.color.downcase %>; color: white;">
-                          <%= car.color %>
-                        </span>
-                      </td>
-                      <td><%= car.brand %></td>
-                      <td>
-                        <code class="bg-light px-2 py-1 rounded"><%= car.plate %></code>
-                      </td>
-                      <td><%= car.resident.name %></td>
-                      <td class="text-center">
-                        <span class="badge bg-info"><%= car.resident.apartment %></span>
-                      </td>
-                      <td><%= car.resident.building.name %></td>
-                      <td class="text-center">
-                        <div class="btn-group" role="group">
-                          <%= link_to car_path(car), class: 'btn btn-outline-primary btn-sm', title: 'Ver detalhes' do %>
-                            <i class="fas fa-eye"></i>
-                          <% end %>
-                          <%= link_to edit_car_path(car), class: 'btn btn-outline-warning btn-sm', title: 'Editar' do %>
-                            <i class="fas fa-edit"></i>
-                          <% end %>
-                          <%= link_to car_path(car), 
-                              method: :delete, 
-                              class: 'btn btn-outline-danger btn-sm', 
-                              title: 'Excluir',
-                              data: { 
-                                turbo_confirm: "Tem certeza que deseja excluir o veículo #{car.model} - #{car.plate}?" 
-                              } do %>
-                            <i class="fas fa-trash"></i>
-                          <% end %>
-                        </div>
-                      </td>
+                      <th width="50" class="text-center">#</th>
+                      <th><i class="fas fa-door-closed me-1"></i> Apto</th>
+                      <th><i class="fas fa-user me-1"></i> Proprietário</th>
+                      <th><i class="fas fa-car me-1"></i> Modelo</th>
+                      <th><i class="fas fa-industry me-1"></i> Marca</th>
+                      <th><i class="fas fa-palette me-1"></i> Cor</th>
+                      <th><i class="fas fa-id-card me-1"></i> Placa</th>
+                      <th class="text-center" width="180">Ações</th>
                     </tr>
-                  <% end %>
-                <% else %>
-                  <tr>
-                    <td colspan="8" class="text-center py-5">
-                      <div class="text-muted">
-                        <i class="fas fa-car fa-3x mb-3"></i>
-                        <h5>Nenhum veículo cadastrado</h5>
-                        <p>Clique em "Novo Veículo" para adicionar o primeiro registro.</p>
-                      </div>
-                    </td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody>
+                    <% building_cars.sort_by { |car| [car.resident.apartment.to_i, car.resident.name] }.each_with_index do |car, index| %>
+                      <tr class="car-row">
+                        <td class="text-center text-muted"><%= index + 1 %></td>
+                        <td>
+                          <span class="badge bg-info text-dark">
+                            <%= car.resident.apartment %>
+                          </span>
+                        </td>
+                        <td class="fw-semibold">
+                          <%= link_to car.resident.name, resident_path(car.resident), 
+                              class: "text-decoration-none text-dark" %>
+                        </td>
+                        <td><%= car.model %></td>
+                        <td><%= car.brand %></td>
+                        <td>
+                          <span class="badge" style="background-color: <%= get_color_hex(car.color) %>; color: <%= text_color_for_background(car.color) %>;">
+                            <%= car.color %>
+                          </span>
+                        </td>
+                        <td>
+                          <span class="badge bg-secondary fs-6">
+                            <i class="fas fa-car me-1"></i><%= car.plate %>
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          <div class="btn-group btn-group-sm" role="group">
+                            <%= link_to car, 
+                                class: "btn btn-outline-primary",
+                                title: "Visualizar" do %>
+                              <i class="fas fa-eye"></i>
+                            <% end %>
+                            <%= link_to edit_car_path(car), 
+                                class: "btn btn-outline-warning",
+                                title: "Editar" do %>
+                              <i class="fas fa-edit"></i>
+                            <% end %>
+                            <%= link_to car, 
+                                method: :delete,
+                                data: { 
+                                  confirm: "Confirma a exclusão do veículo #{car.model} - #{car.plate}?",
+                                  turbo_method: :delete,
+                                  turbo_confirm: "Confirma a exclusão do veículo #{car.model} - #{car.plate}?" 
+                                },
+                                class: "btn btn-outline-danger",
+                                title: "Excluir" do %>
+                              <i class="fas fa-trash-alt"></i>
+                            <% end %>
+                          </div>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  <% end %>
+
+  <!-- Empty State -->
+  <% if @cars.empty? %>
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-car fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">Nenhum veículo cadastrado</h4>
+            <p class="text-muted">Clique no botão acima para cadastrar o primeiro veículo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
 </div>
 
+<!-- Helper Methods (adicionar no ApplicationHelper ou criar um CarsHelper) -->
+<%
+  def get_color_hex(color_name)
+    colors = {
+      'branco' => '#FFFFFF',
+      'preto' => '#000000',
+      'prata' => '#C0C0C0',
+      'cinza' => '#808080',
+      'vermelho' => '#FF0000',
+      'azul' => '#0000FF',
+      'verde' => '#008000',
+      'amarelo' => '#FFFF00',
+      'laranja' => '#FFA500',
+      'marrom' => '#8B4513',
+      'bege' => '#F5F5DC',
+      'vinho' => '#722F37',
+      'rosa' => '#FFC0CB',
+      'roxo' => '#800080'
+    }
+    colors[color_name.to_s.downcase] || '#6c757d'
+  end
+
+  def text_color_for_background(color_name)
+    dark_colors = ['preto', 'azul', 'verde', 'vermelho', 'marrom', 'vinho', 'roxo', 'cinza']
+    dark_colors.include?(color_name.to_s.downcase) ? '#FFFFFF' : '#000000'
+  end
+%>
+
+<!-- JavaScript -->
 <script>
-function applyFilters() {
-    const searchInput = document.getElementById("myInput");
-    const buildingFilter = document.getElementById("buildingFilter");
-    const table = document.getElementById("myTable");
-    const rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+// Função para filtrar todas as tabelas
+function filterAllTables() {
+    const searchValue = document.getElementById("globalSearch").value.toUpperCase();
+    const buildingSections = document.querySelectorAll('.building-section');
     
-    const searchFilter = searchInput.value.toUpperCase();
-    const buildingFilterValue = buildingFilter.value.toUpperCase();
-    
-    let visibleCount = 0;
-    
-    for (let i = 0; i < rows.length; i++) {
-        const cells = rows[i].getElementsByTagName("td");
-        let showRow = true;
+    buildingSections.forEach(section => {
+        const table = section.querySelector('.building-table');
+        const rows = table.getElementsByClassName('car-row');
+        let visibleCount = 0;
         
-        // Skip empty state row
-        if (cells.length === 1 && cells[0].getAttribute('colspan')) {
-            continue;
-        }
-        
-        // Apply search filter (model, color, brand, plate, owner)
-        if (searchFilter) {
-            let searchFound = false;
-            for (let j = 0; j < Math.min(cells.length, 5); j++) {
-                if (cells[j].textContent.toUpperCase().indexOf(searchFilter) > -1) {
-                    searchFound = true;
-                    break;
+        for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName("td");
+            let shouldShow = false;
+            
+            // Se não há busca, mostrar tudo
+            if (searchValue === "") {
+                shouldShow = true;
+            } else {
+                // Verificar se alguma célula contém o texto buscado
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j].textContent.toUpperCase().indexOf(searchValue) > -1) {
+                        shouldShow = true;
+                        break;
+                    }
                 }
             }
-            if (!searchFound) {
-                showRow = false;
-            }
+            
+            rows[i].style.display = shouldShow ? "" : "none";
+            if (shouldShow) visibleCount++;
         }
         
-        // Apply building filter (building column is index 6)
-        if (buildingFilterValue && showRow) {
-            const buildingCell = cells[6]; // Building column
-            if (buildingCell && buildingCell.textContent.toUpperCase().indexOf(buildingFilterValue) === -1) {
-                showRow = false;
-            }
-        }
+        // Atualizar contador de carros visíveis no header do building
+        const cardHeader = section.querySelector('.card-header');
+        const countBadge = cardHeader.querySelector('.car-count');
+        const originalCount = rows.length;
         
-        if (showRow) {
-            rows[i].style.display = "";
-            visibleCount++;
+        if (searchValue !== "" && visibleCount < originalCount) {
+            countBadge.textContent = visibleCount + "/" + originalCount;
+            countBadge.parentElement.classList.remove('bg-light', 'text-primary');
+            countBadge.parentElement.classList.add('bg-warning', 'text-dark');
         } else {
-            rows[i].style.display = "none";
+            countBadge.textContent = originalCount;
+            countBadge.parentElement.classList.remove('bg-warning', 'text-dark');
+            countBadge.parentElement.classList.add('bg-light', 'text-primary');
         }
-    }
-    
-    // Update visible count
-    updateVisibleCount(visibleCount);
-    
-    // Show/hide clear filters button
-    toggleClearFiltersButton();
-}
-
-function clearAllFilters() {
-    document.getElementById("myInput").value = "";
-    document.getElementById("buildingFilter").value = "";
-    applyFilters();
-}
-
-function updateVisibleCount(count) {
-    const visibleCountElement = document.getElementById("visibleCount");
-    if (visibleCountElement) {
-        visibleCountElement.textContent = count;
         
-        // Add visual feedback for filtered results
-        if (count < <%= @cars.count %>) {
-            visibleCountElement.className = "text-warning fw-bold";
+        // Esconder seção inteira se não há resultados
+        if (visibleCount === 0 && searchValue !== "") {
+            section.style.display = "none";
         } else {
-            visibleCountElement.className = "text-muted";
-        }
-    }
-}
-
-function toggleClearFiltersButton() {
-    const clearButton = document.getElementById("clearFilters");
-    const searchInput = document.getElementById("myInput");
-    const buildingFilter = document.getElementById("buildingFilter");
-    
-    if (searchInput.value || buildingFilter.value) {
-        clearButton.style.display = "inline-block";
-        clearButton.classList.remove("d-none");
-    } else {
-        clearButton.style.display = "none";
-        clearButton.classList.add("d-none");
-    }
-}
-
-// Enhanced UX and keyboard shortcuts
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('myInput');
-    const buildingFilter = document.getElementById('buildingFilter');
-    
-    // Initialize filters
-    toggleClearFiltersButton();
-    
-    // Clear search functionality
-    searchInput.addEventListener('input', function() {
-        if (this.value === '') {
-            applyFilters();
+            section.style.display = "";
         }
     });
+}
+
+// Função para alternar visibilidade de um building
+function toggleBuilding(buildingId) {
+    const icon = document.getElementById('icon-' + buildingId);
+    const isExpanded = icon.classList.contains('fa-chevron-down');
     
-    // Add keyboard shortcuts
+    if (isExpanded) {
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Expandir todos os buildings
+function expandAllBuildings() {
+    const collapses = document.querySelectorAll('.collapse');
+    const icons = document.querySelectorAll('.toggle-icon');
+    
+    collapses.forEach(collapse => {
+        collapse.classList.add('show');
+    });
+    
+    icons.forEach(icon => {
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    });
+}
+
+// Recolher todos os buildings
+function collapseAllBuildings() {
+    const collapses = document.querySelectorAll('.collapse');
+    const icons = document.querySelectorAll('.toggle-icon');
+    
+    collapses.forEach(collapse => {
+        collapse.classList.remove('show');
+    });
+    
+    icons.forEach(icon => {
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    });
+}
+
+// Atalhos de teclado
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('globalSearch');
+    
+    // Ctrl+F para focar na busca
     document.addEventListener('keydown', function(e) {
-        // Ctrl+F to focus search
         if (e.ctrlKey && e.key === 'f') {
             e.preventDefault();
             searchInput.focus();
         }
         
-        // Escape to clear filters
+        // Escape para limpar busca
         if (e.key === 'Escape') {
-            clearAllFilters();
+            searchInput.value = '';
+            filterAllTables();
         }
         
-        // Ctrl+B to focus building filter
-        if (e.ctrlKey && e.key === 'b') {
+        // Ctrl+E para expandir todos
+        if (e.ctrlKey && e.key === 'e') {
             e.preventDefault();
-            buildingFilter.focus();
+            expandAllBuildings();
+        }
+        
+        // Ctrl+R para recolher todos
+        if (e.ctrlKey && e.key === 'r') {
+            e.preventDefault();
+            collapseAllBuildings();
         }
     });
     
-    // Add visual feedback for active filters
+    // Highlight na busca
     searchInput.addEventListener('focus', function() {
-        this.parentElement.classList.add('border-primary');
+        this.parentElement.classList.add('border-primary', 'shadow');
     });
     
     searchInput.addEventListener('blur', function() {
-        this.parentElement.classList.remove('border-primary');
+        this.parentElement.classList.remove('border-primary', 'shadow');
+    });
+});
+
+// Adicionar animação suave ao expandir/recolher
+document.querySelectorAll('.collapse').forEach(element => {
+    element.addEventListener('shown.bs.collapse', function() {
+        this.style.overflow = 'visible';
     });
     
-    buildingFilter.addEventListener('focus', function() {
-        this.classList.add('border-primary');
-    });
-    
-    buildingFilter.addEventListener('blur', function() {
-        this.classList.remove('border-primary');
+    element.addEventListener('hide.bs.collapse', function() {
+        this.style.overflow = 'hidden';
     });
 });
 </script>
+
+<!-- CSS adicional -->
+<style>
+.building-section {
+    transition: all 0.3s ease;
+}
+
+.card-header:hover {
+    opacity: 0.95;
+    transition: opacity 0.2s ease;
+}
+
+.toggle-icon {
+    transition: transform 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05) !important;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.car-row {
+    transition: all 0.2s ease;
+}
+
+.car-row:hover {
+    transform: translateX(2px);
+}
+
+/* Animação para quando não há resultados */
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
+
+.building-section[style*="display: none"] {
+    animation: fadeOut 0.3s ease;
+}
+
+/* Melhorar aparência dos badges de cor */
+.badge[style*="background-color"] {
+    border: 1px solid rgba(0,0,0,0.1);
+    font-weight: 600;
+}
+</style>

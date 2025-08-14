@@ -149,10 +149,16 @@
               
               <div>
                 <% if @order.delivered.blank? %>
-                  <%= link_to order_path(@order), method: :delete, 
-                      data: { confirm: "Tem certeza que deseja excluir esta encomenda?" },
-                      class: "btn btn-outline-danger me-2" do %>
-                    <i class="fas fa-trash me-1"></i> Excluir
+                  <%= button_to order_path(@order), 
+                        method: :delete,
+                        data: { 
+                          turbo_method: :delete,
+                          turbo_confirm: "Tem certeza que deseja excluir esta encomenda?" 
+                        },
+                        class: "btn btn-outline-danger me-2",
+                        form: { style: "display: inline-block;" } do %>
+                      <i class="fas fa-trash me-1"></i> Excluir
+
                   <% end %>
                 <% end %>
                 

@@ -1,39 +1,146 @@
-<h1>Encomendas Recebidas do <%= @building.name %></h1>
-Ver <%= link_to "recebidas e entregues", building_orders_delivered_path %>
+<div class="container mt-4">
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+      <h1 class="display-5 text-primary">
+        <i class="fas fa-box me-2"></i>Encomendas Recebidas do <%= @building.name %>
+      </h1>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <%= link_to "Ver Entregues", building_orders_delivered_path(@building), class: "btn btn-outline-info me-2" %>
+      <%= link_to "Cadastrar Encomenda", new_building_order_path(@building), class: "btn btn-success" %>
+    </div>
+  </div>
 
-
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th>Cadastrado às</th>
-      <th>Destinatário</th>
-      <th>Apartamento</th>
-      <th>Guichê</th>
-      <th>Entregue à</th>
-      <th colspan="1"></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <%# @orders.each do |b| %>
-      <% @undelivered_orders.each do |b| %>
-        <td> <%= b.created_at.strftime("%d/%m/%y %Hh%Mm") %></td>
-        <td> <%= b.recipient %></td>
-        <td> <%= b.apartment %></td>
-        <td> <%= b.mailbox %></td>
-
-        <%= form_with model:  b do|form| %>
-          <td><%= form.text_field :delivered, placeholder: "Entregue à" %></td>
-          <td><%= image_submit_tag("deliveredpack.png") %></td>
+  <% if @gates.present? %>
+    <div class="mb-3">
+      <div class="btn-group" role="group" aria-label="Guichês">
+        <% @gates.each do |gate| %>
+          <button type="button" class="btn btn-primary"
+              data-gate-id="<%= gate.id %>"
+              data-url="<%= activate_relay_gate_path(gate) %>"
+              onclick="activateRelay(this)">
+            <%= gate.name %>
+          </button>
         <% end %>
+      </div>
+    </div>
+  <% end %>
 
-        <td> <%#= button_to "Excluir", b, method: :delete, data: { confirm: "Confirma Exclusão?" } %></td>
+  <div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th scope="col" class="text-center">Cadastrado às</th>
+          <th scope="col">Destinatário</th>
+          <th scope="col">Apartamento</th>
+          <th scope="col">Guichê</th>
+          <th scope="col">Entregue à</th>
+          <th scope="col" class="text-center" colspan="3">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @undelivered_orders.each do |order| %>
+          <tr>
+            <td class="text-center"><%= order.created_at.strftime("%d/%m/%y %Hh%Mm") %></td>
+            <td><%= order.recipient %></td>
+            <td><%= order.apartment %></td>
+            <td><%= order.mailbox %></td>
+            
+            <%= form_with model: order, local: true do |form| %>
+              <td>
+                <%= form.text_field :delivered, placeholder: "Entregue à", class: "form-control form-control-sm" %>
+              </td>
+              <td>
+                <%= form.submit "Entregar", class: "btn btn-sm btn-success" %>
+              </td>
+            <% end %>
+            
+            <td class="text-center">
+              <%= link_to edit_order_path(order), class: "btn btn-sm btn-warning me-1" do %>
+                <i class="fas fa-edit"></i>
+              <% end %>
+            </td>
+            <td class="text-center">
+              <%= button_to order_path(order), 
+                  method: :delete, 
+                  data: { 
+                    turbo_method: :delete,
+                    turbo_confirm: "Tem certeza que deseja excluir esta encomenda?" 
+                  }, 
+                  class: "btn btn-sm btn-danger" do %>
+                <i class="fas fa-trash"></i>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
 
-        <%#= link_to "Excluir", b, method: :delete, data: { confirm: "Deseja realmente excluir?" } %>
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    </tr>
-      <% end %>
+<script>
+function activateRelay(button) {
+  const gateId = button.dataset.gateId;
+  const url = button.dataset.url;
 
-  <tbody>
+  Swal.fire({
+    title: 'Tem certeza?',
+    text: `Confirmar acionamento #${gateId}?`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Acionar!',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire({
+        title: 'Acionando Relay...',
+        text: 'Por favor aguarde o acionamento.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
 
-</table>
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          Swal.fire({
+            title: 'Acionado com sucesso!',
+            text: data.message,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        } else {
+          Swal.fire({
+            title: 'Erro!',
+            text: data.message || 'Erro ao acionar relay',
+            icon: 'error'
+          });
+        }
+      })
+      .catch(error => {
+        Swal.fire({
+          title: 'Erro!',
+          text: 'Erro na comunicação com o servidor',
+          icon: 'error'
+        });
+      });
+    }
+  });
+}
+</script>

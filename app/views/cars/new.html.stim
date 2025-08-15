@@ -1,0 +1,322 @@
+<!-- app/views/cars/new.html.erb -->
+<div class="container-fluid px-1 py-5 mx-auto">
+  <div class="row d-flex justify-content-center">
+    <div class="col-xl-8 col-lg-9 col-md-10 col-12">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-car fa-2x me-3"></i>
+            <div>
+              <h3 class="mb-0">Cadastrar Novo Carro</h3>
+              <p class="mb-0 opacity-75">Adicione um novo veículo ao sistema</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-body p-4" data-controller="tom-select">
+          <%= form_with model: @car, html: { class: "needs-validation", novalidate: true, id: "car-form" } do |f| %>
+            
+            <!-- Morador Selection -->
+            <div class="form-section mb-4">
+              <label class="form-label fw-bold text-primary mb-3">
+                <i class="fas fa-user me-2"></i>
+                Proprietário do Veículo *
+              </label>
+              
+              <div class="form-group-modern">
+                <%= f.select :resident_id, 
+                    options_for_select([]), 
+                    { prompt: "Selecione o morador..." }, 
+                    { 
+                      class: "form-control", 
+                      required: true,
+                      data: { 
+                        tom_select_target: "resident",
+                        residents: @residents_grouped.to_json
+                      }
+                    } %>
+                <div class="invalid-feedback">Por favor selecione o proprietário do veículo</div>
+              </div>
+            </div>
+
+            <!-- Car Details -->
+            <div class="form-section">
+              <h5 class="text-primary mb-3">
+                <i class="fas fa-car-side me-2"></i>
+                Dados do Veículo
+              </h5>
+              
+              <div class="row">
+                <!-- Marca -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :brand, class: "form-label fw-bold" do %>
+                      <i class="fas fa-industry text-success me-1"></i>
+                      Marca *
+                    <% end %>
+                    <%= f.select :brand, 
+                        options_for_select([]), 
+                        { prompt: "Selecione ou digite a marca..." }, 
+                        { 
+                          class: "form-control", 
+                          required: true,
+                          data: { 
+                            tom_select_target: "brand"
+                          }
+                        } %>
+                    <div class="invalid-feedback">Por favor informe a marca do veículo</div>
+                  </div>
+                </div>
+
+                <!-- Modelo -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :model, class: "form-label fw-bold" do %>
+                      <i class="fas fa-car-side text-success me-1"></i>
+                      Modelo *
+                    <% end %>
+                    <%= f.text_field :model, 
+                        class: "form-control", 
+                        placeholder: "Ex: Civic, Corolla, Gol...",
+                        required: true %>
+                    <div class="invalid-feedback">Por favor informe o modelo do veículo</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <!-- Cor -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :color, class: "form-label fw-bold" do %>
+                      <i class="fas fa-palette text-success me-1"></i>
+                      Cor *
+                    <% end %>
+                    <%= f.select :color, 
+                        options_for_select([]), 
+                        { prompt: "Selecione ou digite a cor..." }, 
+                        { 
+                          class: "form-control", 
+                          required: true,
+                          data: { 
+                            tom_select_target: "color"
+                          }
+                        } %>
+                    <div class="invalid-feedback">Por favor informe a cor do veículo</div>
+                  </div>
+                </div>
+
+                <!-- Placa -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :plate, class: "form-label fw-bold" do %>
+                      <i class="fas fa-hashtag text-success me-1"></i>
+                      Placa *
+                    <% end %>
+                    <%= f.text_field :plate, 
+                        class: "form-control plate-mask", 
+                        placeholder: "ABC-1234 ou ABC1D23",
+                        required: true,
+                        maxlength: 8,
+                        data: { 
+                          action: "input->tom-select#formatPlate"
+                        } %>
+                    <div class="invalid-feedback">Por favor informe a placa do veículo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 justify-content-end">
+              <%= link_to cars_path, class: "btn btn-outline-secondary btn-modern" do %>
+                <i class="fas fa-times me-2"></i>
+                Cancelar
+              <% end %>
+              
+              <%= f.submit "Cadastrar Carro", 
+                  class: "btn btn-primary btn-modern",
+                  data: { disable_with: "Cadastrando..." } %>
+            </div>
+
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= content_for :head do %>
+  <!-- Tom Select CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --success-color: #10b981;
+      --border-radius: 12px;
+      --transition: all 0.3s ease;
+    }
+
+    .form-section {
+      background: #f8fafc;
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .form-group-modern {
+      position: relative;
+    }
+
+    .form-label {
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-modern {
+      border-radius: 10px;
+      padding: 0.75rem 2rem;
+      font-weight: 500;
+      transition: var(--transition);
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-outline-secondary {
+      border: 2px solid #64748b;
+      color: #64748b;
+      background: transparent;
+    }
+
+    .btn-outline-secondary:hover {
+      background: #64748b;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Tom Select Custom Styling */
+    .ts-control {
+      border-radius: 10px !important;
+      border: 2px solid #e2e8f0 !important;
+      padding: 0.5rem 0.75rem !important;
+      min-height: 48px !important;
+      background: white !important;
+    }
+
+    .ts-control.focus {
+      border-color: var(--primary-color) !important;
+      box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1) !important;
+    }
+
+    .ts-dropdown {
+      border-radius: var(--border-radius) !important;
+      border: 2px solid #e2e8f0 !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+      margin-top: 5px !important;
+    }
+
+    .ts-dropdown .option {
+      padding: 0.5rem 1rem !important;
+      border-radius: 8px !important;
+      margin: 0.25rem !important;
+      cursor: pointer !important;
+    }
+
+    .ts-dropdown .option.active {
+      background: var(--primary-color) !important;
+      color: white !important;
+    }
+
+    .ts-dropdown .optgroup-header {
+      background: #f1f5f9 !important;
+      color: var(--primary-color) !important;
+      font-weight: 600 !important;
+      padding: 0.75rem 1rem !important;
+      font-size: 0.9rem !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.5px !important;
+    }
+
+    .ts-dropdown .create {
+      padding: 0.5rem 1rem !important;
+      color: var(--success-color) !important;
+      font-style: italic !important;
+    }
+
+    .plate-mask {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+      font-weight: 600 !important;
+      letter-spacing: 1px !important;
+      text-transform: uppercase;
+    }
+
+    .avatar-circle {
+      flex-shrink: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .form-section {
+        padding: 1rem;
+      }
+      
+      .btn-modern {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+      
+      .d-flex.gap-3.justify-content-end {
+        flex-direction: column-reverse;
+      }
+    }
+  </style>
+<% end %>
+
+<script>
+// Formatação de placa (caso o Stimulus controller não funcione)
+document.addEventListener('DOMContentLoaded', function() {
+  const plateInput = document.querySelector('.plate-mask');
+  if (plateInput) {
+    plateInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      
+      if (value.length <= 7) {
+        // Determinar se é formato antigo (3 letras + 4 números) ou Mercosul
+        const isOldFormat = /^[A-Z]{0,3}[0-9]*$/.test(value);
+        
+        if (isOldFormat && value.length > 3) {
+          // Formato antigo: ABC-1234
+          value = value.slice(0, 3) + '-' + value.slice(3, 7);
+        }
+        // Formato Mercosul: ABC1D23 (sem hífen)
+      }
+      
+      e.target.value = value;
+    });
+  }
+});
+</script>

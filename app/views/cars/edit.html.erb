@@ -1,2 +1,642 @@
-<h1>Cars#edit</h1>
-<p>Find me in app/views/cars/edit.html.erb</p>
+<!-- app/views/cars/edit.html.erb -->
+<div class="container-fluid px-1 py-5 mx-auto">
+  <div class="row d-flex justify-content-center">
+    <div class="col-xl-8 col-lg-9 col-md-10 col-12">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-car-side fa-2x me-3"></i>
+            <div>
+              <h3 class="mb-0">Editar Carro</h3>
+              <p class="mb-0 opacity-75">Atualize as informações do veículo</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-body p-4">
+          <!-- Informações atuais do veículo -->
+          <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-info-circle me-2"></i>
+              <div>
+                <strong>Veículo atual:</strong> 
+                <%= @car.brand %> <%= @car.model %> - 
+                <span class="badge bg-secondary"><%= @car.plate %></span>
+              </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+
+          <%= form_with model: @car, html: { class: "needs-validation", novalidate: true, id: "car-form" } do |f| %>
+            
+            <!-- Morador Selection -->
+            <div class="form-section mb-4">
+              <label class="form-label fw-bold text-primary mb-3">
+                <i class="fas fa-user me-2"></i>
+                Proprietário do Veículo *
+              </label>
+              
+              <div class="form-group-modern">
+                <%= f.select :resident_id, 
+                    options_for_select([[]], @car.resident_id), 
+                    { prompt: "Selecione o morador..." }, 
+                    { 
+                      class: "form-control", 
+                      id: "resident-select",
+                      required: true,
+                      data: {
+                        current_resident_id: @car.resident_id,
+                        current_resident_name: @car.resident.name,
+                        current_resident_apartment: @car.resident.apartment,
+                        current_building_name: @car.resident.building.name
+                      }
+                    } %>
+                <div class="invalid-feedback">Por favor selecione o proprietário do veículo</div>
+              </div>
+            </div>
+
+            <!-- Car Details -->
+            <div class="form-section">
+              <h5 class="text-primary mb-3">
+                <i class="fas fa-car-side me-2"></i>
+                Dados do Veículo
+              </h5>
+              
+              <div class="row">
+                <!-- Marca -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :brand, class: "form-label fw-bold" do %>
+                      <i class="fas fa-industry text-success me-1"></i>
+                      Marca *
+                    <% end %>
+                    <%= f.select :brand, 
+                        options_for_select([[]], @car.brand), 
+                        { prompt: "Selecione ou digite a marca..." }, 
+                        { 
+                          class: "form-control", 
+                          id: "brand-select",
+                          required: true,
+                          data: {
+                            current_value: @car.brand
+                          }
+                        } %>
+                    <div class="invalid-feedback">Por favor informe a marca do veículo</div>
+                  </div>
+                </div>
+
+                <!-- Modelo -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :model, class: "form-label fw-bold" do %>
+                      <i class="fas fa-car-side text-success me-1"></i>
+                      Modelo *
+                    <% end %>
+                    <%= f.text_field :model, 
+                        class: "form-control", 
+                        placeholder: "Ex: Civic, Corolla, Gol...",
+                        required: true,
+                        value: @car.model %>
+                    <div class="invalid-feedback">Por favor informe o modelo do veículo</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <!-- Cor -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :color, class: "form-label fw-bold" do %>
+                      <i class="fas fa-palette text-success me-1"></i>
+                      Cor *
+                    <% end %>
+                    <%= f.select :color, 
+                        options_for_select([[]], @car.color), 
+                        { prompt: "Selecione ou digite a cor..." }, 
+                        { 
+                          class: "form-control", 
+                          id: "color-select",
+                          required: true,
+                          data: {
+                            current_value: @car.color
+                          }
+                        } %>
+                    <div class="invalid-feedback">Por favor informe a cor do veículo</div>
+                  </div>
+                </div>
+
+                <!-- Placa -->
+                <div class="col-lg-6 col-md-6 mb-3">
+                  <div class="form-group-modern">
+                    <%= f.label :plate, class: "form-label fw-bold" do %>
+                      <i class="fas fa-hashtag text-success me-1"></i>
+                      Placa *
+                    <% end %>
+                    <%= f.text_field :plate, 
+                        class: "form-control plate-mask", 
+                        placeholder: "ABC-1234 ou ABC1D23",
+                        required: true,
+                        maxlength: 8,
+                        value: @car.plate %>
+                    <div class="invalid-feedback">Por favor informe a placa do veículo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timestamps Info -->
+            <div class="form-section bg-light">
+              <div class="row text-muted small">
+                <div class="col-md-6">
+                  <i class="fas fa-clock me-1"></i>
+                  <strong>Criado em:</strong> 
+                  <%= @car.created_at.strftime("%d/%m/%Y às %H:%M") if @car.created_at %>
+                </div>
+                <div class="col-md-6">
+                  <i class="fas fa-edit me-1"></i>
+                  <strong>Última atualização:</strong> 
+                  <%= @car.updated_at.strftime("%d/%m/%Y às %H:%M") if @car.updated_at %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 justify-content-between mt-4">
+              <div>
+                <%= button_to car_path(@car), 
+                    method: :delete,
+                    form: {
+                      data: { 
+                        turbo_confirm: "Tem certeza que deseja excluir este veículo?\n\n#{@car.brand} #{@car.model} - #{@car.plate}"
+                      }
+                    },
+                    class: "btn btn-outline-danger" do %>
+                  <i class="fas fa-trash me-2"></i>
+                  Excluir Veículo
+                <% end %>
+              </div>
+              
+              <div class="d-flex gap-3">
+                <%= link_to car_path(@car), class: "btn btn-outline-secondary btn-modern" do %>
+                  <i class="fas fa-times me-2"></i>
+                  Cancelar
+                <% end %>
+                
+                <%= f.submit "Atualizar Carro", 
+                    class: "btn btn-warning btn-modern text-white",
+                    data: { disable_with: "Atualizando..." } %>
+              </div>
+            </div>
+
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  :root {
+    --primary-color: #2563eb;
+    --warning-color: #ea580c;
+    --danger-color: #dc2626;
+    --success-color: #10b981;
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+  }
+
+  .form-section {
+    background: #f8fafc;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e2e8f0;
+  }
+
+  .form-group-modern {
+    position: relative;
+  }
+
+  .form-label {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .form-control {
+    border-radius: 10px;
+    border: 2px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    transition: var(--transition);
+  }
+
+  .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+  }
+
+  .btn-modern {
+    border-radius: 10px;
+    padding: 0.75rem 2rem;
+    font-weight: 500;
+    transition: var(--transition);
+    border: none;
+  }
+
+  .btn-warning {
+    background: linear-gradient(135deg, var(--warning-color) 0%, #dc2626 100%);
+  }
+
+  .btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(234, 88, 12, 0.3);
+  }
+
+  .btn-outline-secondary {
+    border: 2px solid #64748b;
+    color: #64748b;
+    background: transparent;
+  }
+
+  .btn-outline-secondary:hover {
+    background: #64748b;
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-danger {
+    border: 2px solid var(--danger-color);
+    color: var(--danger-color);
+    background: transparent;
+  }
+
+  .btn-outline-danger:hover {
+    background: var(--danger-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+  }
+
+  /* Alert custom styling */
+  .alert-info {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border: 1px solid #60a5fa;
+    color: #1e40af;
+  }
+
+  /* Tom Select Custom Styling */
+  .ts-control {
+    border-radius: 10px !important;
+    border: 2px solid #e2e8f0 !important;
+    padding: 0.5rem 0.75rem !important;
+    min-height: 48px !important;
+    background: white !important;
+  }
+
+  .ts-control.focus {
+    border-color: var(--warning-color) !important;
+    box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.1) !important;
+  }
+
+  .ts-dropdown {
+    border-radius: var(--border-radius) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+    margin-top: 5px !important;
+    max-height: 400px !important;
+    overflow-y: auto !important;
+  }
+
+  .ts-dropdown .option {
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .ts-dropdown .option:hover {
+    background: #f8fafc !important;
+  }
+
+  .ts-dropdown .option.active {
+    background: #fff7ed !important;
+  }
+
+  .ts-dropdown .optgroup-header-custom {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.9rem !important;
+    margin: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    background: white !important;
+    z-index: 10 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .avatar-circle {
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+
+  .badge {
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 6px !important;
+    font-weight: 500 !important;
+  }
+
+  .plate-mask {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .form-section {
+      padding: 1rem;
+    }
+    
+    .btn-modern {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+    
+    .d-flex.gap-3 {
+      flex-direction: column;
+    }
+    
+    .btn-outline-danger {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+// Aguardar o carregamento completo da página
+window.addEventListener('load', function() {
+  console.log('Página de edição carregada, iniciando configuração do Tom Select...');
+  
+  // Dados dos moradores (vindo do Rails)
+  const residentsData = <%= raw @residents_grouped.to_json %>;
+  
+  // Valores atuais do carro
+  const currentResidentId = <%= @car.resident_id %>;
+  const currentBrand = '<%= @car.brand %>';
+  const currentColor = '<%= @car.color %>';
+  
+  console.log('Valores atuais:', {
+    residentId: currentResidentId,
+    brand: currentBrand,
+    color: currentColor
+  });
+  
+  // Verificar se o TomSelect está disponível
+  if (typeof window.TomSelect === 'undefined') {
+    console.error('TomSelect não está disponível! Verificando após 1 segundo...');
+    setTimeout(initializeTomSelects, 1000);
+  } else {
+    console.log('TomSelect encontrado, inicializando...');
+    initializeTomSelects();
+  }
+  
+  function initializeTomSelects() {
+    // Verificar novamente
+    if (typeof window.TomSelect === 'undefined') {
+      console.error('TomSelect ainda não está disponível!');
+      alert('Erro ao carregar o componente de seleção. Por favor, recarregue a página.');
+      return;
+    }
+    
+    // Inicializar Select de Moradores
+    const residentSelect = document.getElementById('resident-select');
+    if (residentSelect && !residentSelect.tomselect) {
+      console.log('Inicializando select de moradores...');
+      
+      // Preparar opções
+      const options = [];
+      const optgroups = [];
+      
+      // Array de cores para os condomínios
+      const buildingColors = [
+        '#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c',
+        '#0891b2', '#c026d3', '#059669', '#7c3aed', '#dc2626'
+      ];
+      
+      let colorIndex = 0;
+      const buildingColorMap = {};
+      
+      Object.keys(residentsData).forEach(building => {
+        // Atribuir uma cor para cada condomínio
+        buildingColorMap[building] = buildingColors[colorIndex % buildingColors.length];
+        colorIndex++;
+        
+        optgroups.push({
+          value: building,
+          label: building
+        });
+        
+        residentsData[building].forEach(resident => {
+          options.push({
+            id: resident.id,
+            name: `${resident.name} - Apt ${resident.apartment}`,
+            apartment: resident.apartment,
+            building_name: building,
+            building_color: buildingColorMap[building]
+          });
+        });
+      });
+      
+      console.log('Opções preparadas:', options.length, 'moradores');
+      
+      const tomSelectResident = new TomSelect(residentSelect, {
+        valueField: 'id',
+        labelField: 'name',
+        searchField: ['name', 'apartment', 'building_name'],
+        optgroupField: 'building_name',
+        optgroupLabelField: 'label',
+        optgroupValueField: 'value',
+        optgroups: optgroups,
+        options: options,
+        placeholder: 'Digite o nome do morador, apartamento ou condomínio...',
+        create: false,
+        maxItems: 1,
+        render: {
+          optgroup_header: function(data, escape) {
+            const color = buildingColorMap[data.label] || '#6b7280';
+            return `
+              <div class="optgroup-header-custom" style="background: ${color}15; border-left: 4px solid ${color}; color: ${color};">
+                <i class="fas fa-building me-2"></i>
+                <strong>${escape(data.label)}</strong>
+              </div>
+            `;
+          },
+          option: function(data, escape) {
+            const color = data.building_color || '#6b7280';
+            const isCurrentResident = data.id == currentResidentId;
+            const badge = isCurrentResident ? '<span class="badge bg-warning ms-2">Atual</span>' : '';
+            
+            return `
+              <div class="d-flex align-items-center py-2 px-2 option-custom ${isCurrentResident ? 'border-start border-3 border-warning' : ''}">
+                <div class="avatar-circle me-3" style="width: 40px; height: 40px; background: ${color}15; color: ${color}; border: 2px solid ${color}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                  ${escape(data.name.charAt(0)).toUpperCase()}
+                </div>
+                <div class="flex-grow-1">
+                  <div class="fw-bold">
+                    ${escape(data.name.split(' - ')[0])}
+                    ${badge}
+                  </div>
+                  <div class="d-flex align-items-center">
+                    <small class="text-muted">Apt ${escape(data.apartment)}</small>
+                    <span class="badge ms-2" style="background: ${color}20; color: ${color}; border: 1px solid ${color}40; font-size: 0.7rem;">
+                      ${escape(data.building_name)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+          item: function(data, escape) {
+            const color = data.building_color || '#6b7280';
+            return `
+              <div class="d-flex align-items-center">
+                <span>${escape(data.name.split(' - ')[0])}</span>
+                <span class="badge ms-2" style="background: ${color}20; color: ${color}; border: 1px solid ${color}40; font-size: 0.75rem;">
+                  ${escape(data.building_name)} - Apt ${escape(data.apartment)}
+                </span>
+              </div>
+            `;
+          }
+        }
+      });
+      
+      // Definir valor atual
+      tomSelectResident.setValue(currentResidentId);
+      
+      console.log('Select de moradores inicializado com sucesso!');
+    }
+    
+    // Inicializar Select de Marcas
+    const brandSelect = document.getElementById('brand-select');
+    if (brandSelect && !brandSelect.tomselect) {
+      console.log('Inicializando select de marcas...');
+      
+      const commonBrands = [
+        'Volkswagen', 'Chevrolet', 'Fiat', 'Ford', 'Toyota', 
+        'Honda', 'Hyundai', 'Nissan', 'Renault', 'Peugeot',
+        'Citroën', 'Jeep', 'BMW', 'Mercedes-Benz', 'Audi'
+      ];
+      
+      // Adicionar marca atual se não estiver na lista
+      if (currentBrand && !commonBrands.includes(currentBrand)) {
+        commonBrands.unshift(currentBrand);
+      }
+      
+      const tomSelectBrand = new TomSelect(brandSelect, {
+        create: true,
+        createOnBlur: true,
+        options: commonBrands.map(brand => ({ 
+          value: brand, 
+          text: brand,
+          selected: brand === currentBrand
+        })),
+        placeholder: 'Selecione ou digite a marca...',
+        maxItems: 1
+      });
+      
+      // Definir valor atual
+      tomSelectBrand.setValue(currentBrand);
+      
+      console.log('Select de marcas inicializado!');
+    }
+    
+    // Inicializar Select de Cores
+    const colorSelect = document.getElementById('color-select');
+    if (colorSelect && !colorSelect.tomselect) {
+      console.log('Inicializando select de cores...');
+      
+      const commonColors = [
+        'Branco', 'Preto', 'Prata', 'Cinza', 'Vermelho',
+        'Azul', 'Verde', 'Amarelo', 'Marrom', 'Bege'
+      ];
+      
+      // Adicionar cor atual se não estiver na lista
+      if (currentColor && !commonColors.includes(currentColor)) {
+        commonColors.unshift(currentColor);
+      }
+      
+      const tomSelectColor = new TomSelect(colorSelect, {
+        create: true,
+        createOnBlur: true,
+        options: commonColors.map(color => ({ 
+          value: color, 
+          text: color,
+          selected: color === currentColor
+        })),
+        placeholder: 'Selecione ou digite a cor...',
+        maxItems: 1
+      });
+      
+      // Definir valor atual
+      tomSelectColor.setValue(currentColor);
+      
+      console.log('Select de cores inicializado!');
+    }
+  }
+  
+  // Formatação de placa
+  const plateInput = document.querySelector('.plate-mask');
+  if (plateInput) {
+    plateInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      
+      if (value.length > 3 && value.length <= 7) {
+        // Formato antigo: ABC-1234
+        value = value.slice(0, 3) + '-' + value.slice(3, 7);
+      }
+      
+      e.target.value = value;
+    });
+  }
+  
+  // Validação do formulário
+  const form = document.getElementById('car-form');
+  if (form) {
+    form.addEventListener('submit', function(event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    });
+  }
+});
+
+// Fallback: tentar inicializar após o DOM estar pronto
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('DOM carregado');
+  
+  // Verificar se o TomSelect foi carregado pelo application.js
+  setTimeout(function() {
+    if (typeof window.TomSelect === 'undefined') {
+      console.warn('TomSelect não encontrado via import, carregando via CDN...');
+      
+      // Carregar TomSelect via CDN como fallback
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js';
+      script.onload = function() {
+        console.log('TomSelect carregado via CDN');
+        // Re-disparar o evento load
+        window.dispatchEvent(new Event('load'));
+      };
+      document.head.appendChild(script);
+      
+      // Carregar CSS também
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.css';
+      document.head.appendChild(link);
+    }
+  }, 500);
+});
+</script>

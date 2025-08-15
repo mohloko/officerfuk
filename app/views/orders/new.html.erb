@@ -93,18 +93,6 @@
               <% end %>
             </div>
             
-            <!-- Informações Adicionais (Opcional) -->
-            <div class="mb-4">
-              <label for="order_name" class="form-label">
-                <i class="fas fa-tag me-1"></i>
-                Descrição/Observações (Opcional)
-              </label>
-              <%= form.text_area :name, 
-                  class: "form-control", 
-                  rows: 2,
-                  placeholder: "Ex: Caixa grande, envelope, pacote frágil..." %>
-            </div>
-            
             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
               <%= link_to building_orders_path(@building), class: "btn btn-outline-secondary" do %>
                 <i class="fas fa-times me-1"></i> Cancelar

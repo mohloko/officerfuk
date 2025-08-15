@@ -1,0 +1,61 @@
+=> Booting Puma
+=> Rails 7.0.3 application starting in production 
+=> Run `bin/rails server --help` for more startup options
+Puma starting in single mode...
+* Puma version: 5.6.4 (ruby 3.1.2-p20) ("Birdie's Version")
+*  Min threads: 5
+*  Max threads: 5
+*  Environment: production
+*          PID: 73567
+Exiting
+/usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/binder.rb:341:in `initialize': Address already in use - bind(2) for "0.0.0.0" port 3030 (Errno::EADDRINUSE)
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/binder.rb:341:in `new'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/binder.rb:341:in `add_tcp_listener'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/binder.rb:173:in `block in parse'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/binder.rb:156:in `each'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/binder.rb:156:in `parse'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/runner.rb:156:in `load_and_bind'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/single.rb:44:in `run'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/puma/launcher.rb:182:in `run'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/puma-5.6.4/lib/rack/handler/puma.rb:72:in `run'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/rack-2.2.4/lib/rack/server.rb:327:in `start'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/railties-7.0.3/lib/rails/commands/server/server_command.rb:38:in `start'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/railties-7.0.3/lib/rails/commands/server/server_command.rb:143:in `block in perform'
+	from <internal:kernel>:90:in `tap'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/railties-7.0.3/lib/rails/commands/server/server_command.rb:134:in `perform'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/thor-1.2.1/lib/thor/command.rb:27:in `run'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/thor-1.2.1/lib/thor/invocation.rb:127:in `invoke_command'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/thor-1.2.1/lib/thor.rb:392:in `dispatch'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/railties-7.0.3/lib/rails/command/base.rb:87:in `perform'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/railties-7.0.3/lib/rails/command.rb:48:in `invoke'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/railties-7.0.3/lib/rails/commands.rb:18:in `<main>'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/bootsnap-1.12.0/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:30:in `require'
+	from /usr/local/rvm/gems/ruby-3.1.2/gems/bootsnap-1.12.0/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:30:in `require'
+	from bin/rails:4:in `<main>'
+=> Booting Puma
+=> Rails 7.0.3 application starting in production 
+=> Run `bin/rails server --help` for more startup options
+Puma starting in single mode...
+* Puma version: 5.6.4 (ruby 3.1.2-p20) ("Birdie's Version")
+*  Min threads: 5
+*  Max threads: 5
+*  Environment: production
+*          PID: 75075
+* Listening on http://0.0.0.0:3030
+Use Ctrl-C to stop
+=> Booting Puma
+=> Rails 7.0.3 application starting in production 
+=> Run `bin/rails server --help` for more startup options
+Puma starting in single mode...
+* Puma version: 5.6.4 (ruby 3.1.2-p20) ("Birdie's Version")
+*  Min threads: 5
+*  Max threads: 5
+*  Environment: production
+*          PID: 76578
+* Listening on http://0.0.0.0:3032
+Use Ctrl-C to stop
+=> Booting Puma
+=> Rails 7.0.3 application starting in production 
+=> Run `bin/rails server --help` for more startup options
+A server is already running. Check /home/dev/officerseg/tmp/pids/server.pid.
+Exiting

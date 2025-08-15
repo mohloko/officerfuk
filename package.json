@@ -1,6 +1,7 @@
 {
   "name": "app",
   "private": "true",
+  "license": "UNLICENSED",
   "dependencies": {
     "@hotwired/stimulus": "^3.1.0",
     "@hotwired/turbo-rails": "^7.2.4",

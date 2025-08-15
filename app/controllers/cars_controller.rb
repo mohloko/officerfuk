@@ -1,8 +1,17 @@
-# app/controllers/cars_controller.rb
-
 class CarsController < ApplicationController
   include CarsHelper
   before_action :logged_in_user
+
+  def building_cars
+    @building = Building.find(params[:building_id])
+    @cars = Car.joins(:resident)
+               .where(residents: { building_id: @building.id })
+               .includes(:resident)
+               .order(Arel.sql('residents.apartment + 0 ASC, residents.name ASC'))
+    
+    # Agrupa por apartamento para melhor visualização
+    @cars_by_apartment = @cars.group_by { |car| car.resident.apartment }
+  end
 
   def index
     @cars = Car.all
@@ -55,6 +64,11 @@ class CarsController < ApplicationController
   end
 
   private
+
+  def set_building
+    @building = Building.find(params[:building_id])
+  end
+
 
   def car_params
     params.require(:car).permit(:model, :color, :brand, :plate, :resident_id)

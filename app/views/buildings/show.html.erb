@@ -20,6 +20,10 @@
                     building_gates_path(building_id: @building.id), 
                     class: 'btn btn-danger' %>
 
+      <%= link_to '<i class="fas fa-car"></i> Carros'.html_safe, 
+                  building_cars_path(building_id: @building.id), 
+                  class: 'btn btn-primary' %>
+
       <%= link_to '<i class="fas fa-arrow-left"></i> Voltar'.html_safe, 
                   buildings_path, 
                   class: 'btn btn-outline-secondary' %>

@@ -14,6 +14,8 @@ Rails.application.routes.draw do
 get "buildings/:building_id/orders/delivered", to: "orders#delivered", as: "building_orders_delivered"
 get "buildings/:building_id/gates/mail", to: "gates#mail", as: "building_gates_mail"
 
+get "buildings/:building_id/cars", to: "cars#building_cars", as: "building_cars"
+
 #  get 'building/orders#delivered'
 #  get 'buildings/index'
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
